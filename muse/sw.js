@@ -1,7 +1,7 @@
 /* Command Center — service worker (PWA v2)
    Carcasa: cache-first. Resto: stale-while-revalidate.
    La carcasa no guarda credenciales; los datos vivos vienen del espejo por HTTPS. */
-const CACHE = 'command-center-v6';
+const CACHE = 'command-center-v7';
 const SHELL = [
   './',
   './index.html',
