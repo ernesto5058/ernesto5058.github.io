@@ -1,7 +1,7 @@
 /* Command Center — service worker
    Carcasa: cache-first. Resto: stale-while-revalidate.
    Sin datos ni credenciales: solo la carcasa instalable. */
-const CACHE = 'command-center-v4';
+const CACHE = 'command-center-v5';
 const SHELL = [
   './',
   './index.html',

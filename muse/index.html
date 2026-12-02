@@ -73,7 +73,7 @@
   .card3d.amarillo{--sec:var(--amarillo)} .card3d.morado{--sec:var(--morado)}
   .card3d h2{font-size:1.25rem;font-weight:700;margin:0 0 6px}
   .card3d p{margin:6px 0;color:var(--mut);font-size:.9375rem}
-  .pressable{transition:transform .09s ease-out}
+  .pressable{transition:transform .12s ease-out}
   .pressable:active{transform:translateY(3px)}
   .big-btn{--sec:var(--azul);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;text-align:center;
     background:var(--azul);color:#fff;border:none;border-radius:16px;
@@ -215,7 +215,8 @@
   nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(22,30,54,.97);border-top:1px solid var(--line);
     padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
   .nav-inner{position:relative;display:flex;max-width:640px;margin:0 auto}
-  .nav-pill{position:absolute;top:8px;bottom:8px;border-radius:14px;transition:transform .2s ease-out, background .2s ease-out;pointer-events:none;will-change:transform}
+  .nav-pill{position:absolute;top:8px;bottom:8px;border-radius:14px;transition:transform .2s ease-out;pointer-events:none}
+  .nav-pill.moving{will-change:transform}
   nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 1px 8px;font-size:.9375rem;font-weight:600;font-family:inherit;cursor:pointer;min-height:62px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px}
   nav button svg{width:24px;height:24px}
   nav button.sel{color:var(--txt);font-weight:800}
@@ -229,11 +230,13 @@
     #install-banner{opacity:1;transform:none}
     .sheet{transform:translateY(105%)}
     .sheet.open{transform:none}
+    .pressable:active,.sticky-cta a:active{transform:none}
   }
   body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
   body.reduce-motion .big-btn .shine{display:none}
   body.reduce-motion .stagger>*{opacity:1;transform:none}
   body.reduce-motion #install-banner{opacity:1;transform:none}
+  body.reduce-motion .pressable:active,body.reduce-motion .sticky-cta a:active{transform:none}
 </style>
 </head>
 <body data-tab="chat">
@@ -455,15 +458,23 @@
   function measureHeader(){
     document.documentElement.style.setProperty("--hh", header.offsetHeight + "px");
   }
+  var pillTimer = null;
   function movePill(name){
     var idx = navOrder.indexOf(name);
     if (idx < 0) return;
     var inner = pillEl.parentElement;
     var w = inner.clientWidth / navOrder.length;
+    pillEl.classList.add("moving");
+    void pillEl.offsetWidth;
     pillEl.style.width = (w - 12) + "px";
     pillEl.style.transform = "translateX(" + (idx * w + 6) + "px)";
     pillEl.style.background = navColors[name];
+    if (pillTimer) clearTimeout(pillTimer);
+    pillTimer = setTimeout(function(){ pillEl.classList.remove("moving"); }, 260);
   }
+  pillEl.addEventListener("transitionend", function(e){
+    if (e.propertyName === "transform") pillEl.classList.remove("moving");
+  });
   function go(name){
     scrollPos[current] = window.scrollY;
     current = name;
