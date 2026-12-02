@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muse Multi-Agent Command Center</title>
+<meta name="description" content="Centro de mando móvil de la fábrica multiagente de Ernesto.">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MUSE">
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d;
+    --txt:#e6edf3; --mut:#8b949e; --acc:#2f81f7; --grn:#3fb950;
+    --yel:#d29922; --red:#f85149; --vio:#a371f7;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+  .hrow{display:flex;align-items:center;gap:10px}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--acc);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;position:relative;flex:0 0 auto}
+  .logo::after{content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--grn)}
+  h1{font-size:16px;margin:0;line-height:1.2}
+  .sub{font-size:12px;color:var(--mut)}
+  .pill{margin-left:auto;font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .pill.on{color:var(--grn);border-color:var(--grn)}
+  .pill.off{color:var(--yel);border-color:var(--yel)}
+  main{padding:14px 14px calc(86px + var(--safe-b));max-width:640px;margin:0 auto}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 6px}
+  .card p{margin:6px 0;color:var(--mut);font-size:14px}
+  .big-btn{display:block;width:100%;text-align:center;background:var(--acc);color:#fff;border:none;
+    border-radius:12px;padding:15px;font-size:16px;font-weight:700;text-decoration:none;margin:10px 0 4px}
+  .big-btn:active{opacity:.85}
+  .ghost{display:block;width:100%;text-align:center;background:transparent;color:var(--acc);
+    border:1px solid var(--acc);border-radius:12px;padding:12px;font-size:15px;font-weight:600;text-decoration:none;margin-top:8px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:11px;color:var(--mut)}
+  .agent{display:flex;gap:12px;align-items:flex-start}
+  .ava{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:16px;color:#fff}
+  .agent .who{flex:1;min-width:0}
+  .agent .who b{font-size:15px}
+  .agent .who p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
+  .d-grn{background:var(--grn)} .d-yel{background:var(--yel)} .d-mut{background:#6e7681} .d-red{background:var(--red)}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .feed{list-style:none;margin:0;padding:0}
+  .feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .feed li:last-child{border-bottom:none}
+  .feed time{display:block;font-size:11px;color:var(--mut)}
+  .note{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--mut)}
+  textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-size:15px;font-family:inherit;min-height:84px;resize:vertical}
+  .steps{margin:8px 0;padding-left:22px;color:var(--mut);font-size:14px}
+  .steps li{margin:7px 0}
+  .steps b{color:var(--txt)}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .check:last-child{border-bottom:none}
+  .check input{width:20px;height:20px;margin-top:1px;accent-color:var(--grn);flex:0 0 auto}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(22,27,34,.97);border-top:1px solid var(--line);
+    display:flex;padding-bottom:var(--safe-b)}
+  nav button{flex:1;background:none;border:none;color:var(--mut);padding:9px 2px 7px;font-size:11px;font-family:inherit;cursor:pointer}
+  nav button .ic{display:block;font-size:20px;line-height:1.1}
+  nav button.sel{color:var(--acc)}
+  .hidden{display:none!important}
+  #install-banner{border-color:var(--acc)}
+  .small{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo">M</div>
+    <div>
+      <h1>MUSE Command Center</h1>
+      <div class="sub">Fábrica multiagente de Ernesto</div>
+    </div>
+    <span class="pill" id="net-pill">…</span>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO / MISIONES -->
+  <section class="screen active" id="scr-inicio">
+    <div class="card" id="install-banner">
+      <h2>📲 Instala MUSE en tu pantalla de inicio</h2>
+      <p>Ten tu centro de mando como una app más del teléfono, sin pasar por tiendas.</p>
+      <button class="big-btn" id="btn-install">Instalar la app</button>
+      <button class="ghost" data-go="guia">Ver guía paso a paso</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="st-agentes">9</b><span>puestos del equipo</span></div>
+      <div class="stat"><b id="st-misiones">—</b><span>misiones en Muse</span></div>
+      <div class="stat"><b id="st-auth">—</b><span>decisiones pendientes</span></div>
+    </div>
+
+    <div class="card">
+      <h2>🎛️ Tu centro de mando en vivo</h2>
+      <p>Las misiones, la actividad de los agentes y tus autorizaciones viven en la app de Muse, con tu sesión segura. Esta PWA es tu puerta rápida: un toque y estás dentro.</p>
+      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir mi centro de mando</a>
+      <p class="small">Si la app de Muse está instalada, el enlace la abre directamente.</p>
+    </div>
+
+    <div class="card">
+      <h2>📝 Borrador rápido de misión</h2>
+      <p>Escribe aquí lo que quieres pedir. Se guarda en este teléfono aunque no haya conexión; al abrir Muse lo pegas y arranca.</p>
+      <textarea id="draft" placeholder="Ej.: Revisa el cuadre del ciclo y prepárame el resumen…"></textarea>
+      <button class="ghost" id="btn-copy">Copiar borrador</button>
+      <p class="small" id="draft-status"></p>
+    </div>
+  </section>
+
+  <!-- EQUIPO -->
+  <section class="screen" id="scr-equipo">
+    <div class="card"><h2>👥 El equipo</h2><p>Nueve puestos, cada uno con su trabajo. Nadie aprueba su propio trabajo: siempre revisa otro.</p></div>
+    <div id="team-list"></div>
+    <div class="note">El estado en vivo de cada agente (activo, esperando, bloqueado, relevado) se ve en la app de Muse, en el panel Orquesta en vivo.</div>
+  </section>
+
+  <!-- ACTIVIDAD -->
+  <section class="screen" id="scr-actividad">
+    <div class="card">
+      <h2>⚡ Actividad</h2>
+      <p>Qué está haciendo el equipo ahora mismo: tareas, revisiones, errores y relevos.</p>
+      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Ver actividad en vivo en Muse</a>
+    </div>
+    <div class="card">
+      <h2>Última actividad guardada en este teléfono</h2>
+      <ul class="feed" id="feed-local"></ul>
+      <p class="small">Sin conexión, esta app muestra lo último guardado. La actividad completa y en directo está en Muse.</p>
+    </div>
+  </section>
+
+  <!-- AUTORIZACIONES -->
+  <section class="screen" id="scr-autorizaciones">
+    <div class="card">
+      <h2>🔐 Autorizaciones</h2>
+      <p>Nada delicado se ejecuta sin tu sí: dinero, mensajes, publicaciones e infraestructura siempre piden tu aprobación, con la operación exacta delante.</p>
+      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Revisar decisiones en Muse</a>
+    </div>
+    <div class="note">Por seguridad, las autorizaciones solo se firman en línea dentro de Muse. Sin conexión puedes leer y preparar, nunca aprobar.</div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section class="screen" id="scr-historial">
+    <div class="card">
+      <h2>🗂️ Historial</h2>
+      <p>Misiones terminadas, resultados, evidencias y decisiones: todo queda registrado y se puede consultar.</p>
+      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir historial en Muse</a>
+    </div>
+    <div class="card">
+      <h2>En este teléfono</h2>
+      <ul class="feed" id="history-local"></ul>
+    </div>
+  </section>
+
+  <!-- GUÍA -->
+  <section class="screen" id="scr-guia">
+    <div class="card">
+      <h2>🍎 Instalar en iPhone (Safari)</h2>
+      <ol class="steps">
+        <li>Abre esta página en <b>Safari</b>.</li>
+        <li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li>
+        <li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>
+        <li>Confirma con <b>Añadir</b>. El icono MUSE queda en tu pantalla.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>🤖 Instalar en Android</h2>
+      <ol class="steps">
+        <li>Abre esta página en <b>Chrome</b>.</li>
+        <li>Toca <b>Instalar la app</b> cuando aparezca el aviso, o el menú <b>⋮ → Instalar aplicación</b>.</li>
+        <li>Confirma. MUSE queda como una app más.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>✅ Lista de arranque</h2>
+      <div id="checklist"></div>
+    </div>
+    <div class="note">Esta PWA no guarda contraseñas ni datos de tu negocio. Tu sesión y tus datos viven en la app de Muse.</div>
+  </section>
+</main>
+
+<nav id="tabbar">
+  <button data-go="inicio" class="sel"><span class="ic">🏠</span>Inicio</button>
+  <button data-go="equipo"><span class="ic">👥</span>Equipo</button>
+  <button data-go="actividad"><span class="ic">⚡</span>Actividad</button>
+  <button data-go="autorizaciones"><span class="ic">🔐</span>Decisiones</button>
+  <button data-go="historial"><span class="ic">🗂️</span>Historial</button>
+  <button data-go="guia"><span class="ic">📲</span>Instalar</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var LS = { draft:"musecc_draft", checks:"musecc_checks", feed:"musecc_feed", last:"musecc_last" };
+
+  /* ---------- Navegación ---------- */
+  var screens = { inicio:"scr-inicio", equipo:"scr-equipo", actividad:"scr-actividad",
+                  autorizaciones:"scr-autorizaciones", historial:"scr-historial", guia:"scr-guia" };
+  function go(name){
+    Object.keys(screens).forEach(function(k){
+      document.getElementById(screens[k]).classList.toggle("active", k===name);
+    });
+    document.querySelectorAll("#tabbar button").forEach(function(b){
+      b.classList.toggle("sel", b.getAttribute("data-go")===name);
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("[data-go]").forEach(function(el){
+    el.addEventListener("click", function(){ go(el.getAttribute("data-go")); });
+  });
+
+  /* ---------- Estado de red ---------- */
+  var pill = document.getElementById("net-pill");
+  function net(){
+    var on = navigator.onLine;
+    pill.textContent = on ? "● En línea" : "● Sin conexión";
+    pill.className = "pill " + (on ? "on" : "off");
+  }
+  window.addEventListener("online", net);
+  window.addEventListener("offline", net);
+  net();
+
+  /* ---------- Equipo ---------- */
+  var team = [
+    ["M","#2f81f7","Máximo","Coordinador: recibe la misión, reparte el trabajo y consolida.","grn"],
+    ["I","#3fb950","Investigador","Busca fuentes y contrasta afirmaciones con evidencia.","grn"],
+    ["D","#a371f7","Diseñador","Interfaces y documentos de diseño.","mut"],
+    ["P","#d29922","Programador","Escribe el código en su rama de trabajo.","mut"],
+    ["T","#39c5cf","Probador","Ejecuta las pruebas y reproduce fallos.","mut"],
+    ["R","#f778ba","Revisor","Primera revisión: verifica con evidencia real.","mut"],
+    ["A","#f85149","Auditor crítico","Segunda revisión: intenta refutar el trabajo.","mut"],
+    ["S","#8b949e","Agente de respaldo","Releva a quien falle y continúa sin empezar de cero.","mut"],
+    ["B","#79c0ff","Documentador","Bitácora y resúmenes para ti.","mut"]
+  ];
+  document.getElementById("team-list").innerHTML = team.map(function(a){
+    return '<div class="card agent"><div class="ava" style="background:'+a[1]+'">'+a[0]+'</div>'+
+      '<div class="who"><b>'+a[2]+'</b><p><span class="dot d-'+a[4]+'"></span>'+a[3]+'</p></div></div>';
+  }).join("");
+
+  /* ---------- Actividad e historial locales ---------- */
+  function loadFeed(){
+    try { return JSON.parse(localStorage.getItem(LS.feed) || "[]"); } catch(e){ return []; }
+  }
+  function saveFeed(f){ try { localStorage.setItem(LS.feed, JSON.stringify(f.slice(0,30))); } catch(e){} }
+  function pushFeed(txt){
+    var f = loadFeed();
+    f.unshift({ t: new Date().toISOString(), x: txt });
+    saveFeed(f); renderFeed();
+  }
+  function fmt(iso){
+    try { return new Date(iso).toLocaleString("es", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
+    catch(e){ return iso; }
+  }
+  function renderFeed(){
+    var f = loadFeed();
+    var html = f.length ? f.map(function(i){ return "<li>"+i.x+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
+                        : "<li>Todavía no hay actividad guardada en este teléfono.</li>";
+    document.getElementById("feed-local").innerHTML = html;
+    document.getElementById("history-local").innerHTML = html;
+  }
+  renderFeed();
+  var last = localStorage.getItem(LS.last);
+  if (!last) pushFeed("Primera apertura de MUSE Command Center en este teléfono.");
+  try { localStorage.setItem(LS.last, new Date().toISOString()); } catch(e){}
+
+  /* ---------- Borrador de misión ---------- */
+  var draft = document.getElementById("draft");
+  var dstatus = document.getElementById("draft-status");
+  draft.value = localStorage.getItem(LS.draft) || "";
+  draft.addEventListener("input", function(){
+    try { localStorage.setItem(LS.draft, draft.value); } catch(e){}
+    dstatus.textContent = draft.value ? "Guardado en este teléfono ✓" : "";
+  });
+  document.getElementById("btn-copy").addEventListener("click", function(){
+    var t = draft.value.trim();
+    if (!t) { dstatus.textContent = "Escribe primero tu misión."; return; }
+    function done(){ dstatus.textContent = "Copiado ✓ Pégalo en Muse y arranca."; pushFeed("Borrador de misión copiado para Muse."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done).catch(function(){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; });
+    } else {
+      draft.select(); try { document.execCommand("copy"); done(); } catch(e){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; }
+    }
+  });
+
+  /* ---------- Instalación ---------- */
+  var deferred = null;
+  var banner = document.getElementById("install-banner");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) banner.classList.add("hidden");
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferred = e;
+  });
+  document.getElementById("btn-install").addEventListener("click", function(){
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if (r && r.outcome === "accepted") pushFeed("MUSE instalada en la pantalla de inicio.");
+        deferred = null;
+      });
+    } else {
+      go("guia");
+    }
+  });
+  window.addEventListener("appinstalled", function(){
+    banner.classList.add("hidden");
+    pushFeed("MUSE instalada en la pantalla de inicio ✓");
+  });
+
+  /* ---------- Lista de arranque ---------- */
+  var checks = [
+    "Instalar MUSE en la pantalla de inicio",
+    "Abrir el centro de mando en Muse",
+    "Lanzar la primera misión",
+    "Revisar las decisiones pendientes"
+  ];
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS.checks) || "{}"); } catch(e){}
+  var cl = document.getElementById("checklist");
+  cl.innerHTML = checks.map(function(c,i){
+    return '<label class="check"><input type="checkbox" data-i="'+i+'"'+(saved[i]?" checked":"")+'>'+c+'</label>';
+  }).join("");
+  cl.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      saved[inp.getAttribute("data-i")] = inp.checked;
+      try { localStorage.setItem(LS.checks, JSON.stringify(saved)); } catch(e){}
+    });
+  });
+
+  /* ---------- Service worker ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
