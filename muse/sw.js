@@ -1,6 +1,7 @@
-/* Muse Command Center — service worker
-   Shell: cache-first. Resto: stale-while-revalidate. */
-const CACHE = 'muse-cc-v1';
+/* Command Center — service worker
+   Carcasa: cache-first. Resto: stale-while-revalidate.
+   Sin datos ni credenciales: solo la carcasa instalable. */
+const CACHE = 'command-center-v4';
 const SHELL = [
   './',
   './index.html',
@@ -32,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   const isShell = SHELL.some((p) => url.pathname.endsWith(p.replace('./', '/')) || url.pathname.endsWith('/muse/') || url.pathname.endsWith('/muse'));
 
   if (isShell || event.request.mode === 'navigate') {
-    // Cache-first para el shell; navegación cae al index cacheado sin conexión.
     event.respondWith(
       caches.match(event.request, { ignoreSearch: true }).then((hit) => {
         if (hit) return hit;
@@ -46,7 +46,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate para el resto.
   event.respondWith(
     caches.match(event.request).then((hit) => {
       const network = fetch(event.request).then((res) => {

@@ -3,260 +3,651 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Muse Multi-Agent Command Center</title>
-<meta name="description" content="Centro de mando móvil de la fábrica multiagente de Ernesto.">
-<meta name="theme-color" content="#0d1117">
+<title>Command Center — Fábrica de Ernesto</title>
+<meta name="description" content="Command Center móvil de la fábrica multiagente de Ernesto: misiones, equipo, actividad, autorizaciones e historial. Los agentes en vivo se ven dentro de Muse.">
+<meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MUSE">
+<meta name="apple-mobile-web-app-title" content="Command Center">
 <style>
   :root{
-    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d;
-    --txt:#e6edf3; --mut:#8b949e; --acc:#2f81f7; --grn:#3fb950;
-    --yel:#d29922; --red:#f85149; --vio:#a371f7;
-    --safe-b:env(safe-area-inset-bottom,0px);
+    --bg:#0B1020; --bg-glow:#111A33; --surface:#161E36; --surface-2:#1D2747;
+    --line:rgba(255,255,255,.08); --txt:#F1F5FF; --mut:#9AA7C7;
+    --radius:20px; --shadow:0 10px 28px rgba(0,0,0,.45);
+    --azul:#3B82F6; --azul-d:#1D4ED8; --naranja:#F97316; --verde:#22C55E;
+    --amarillo:#FACC15; --morado:#A855F7; --cyan:#06B6D4; --rosa:#EC4899; --rojo:#EF4444; --gris:#64748B;
+    --sec:var(--azul);
+    --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+    --hh:76px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    font-size:16px;line-height:1.45}
-  header{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
-  .hrow{display:flex;align-items:center;gap:10px}
-  .logo{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--acc);
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;position:relative;flex:0 0 auto}
-  .logo::after{content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--grn)}
-  h1{font-size:16px;margin:0;line-height:1.2}
-  .sub{font-size:12px;color:var(--mut)}
-  .pill{margin-left:auto;font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-  .pill.on{color:var(--grn);border-color:var(--grn)}
-  .pill.off{color:var(--yel);border-color:var(--yel)}
-  main{padding:14px 14px calc(86px + var(--safe-b));max-width:640px;margin:0 auto}
+  html{font-size:100%;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain;scroll-padding-top:calc(var(--hh) + 10px)}
+  html,body{margin:0;padding:0;color:var(--txt);
+    font-family:-apple-system,"SF Pro",system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:1.0625rem;line-height:1.45}
+  body{background:radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%), var(--bg);min-height:100dvh;overscroll-behavior-y:contain}
+  body[data-tab="misiones"]{--bg-glow:#241708}
+  body[data-tab="equipo"]{--bg-glow:#0A2417}
+  body[data-tab="actividad"]{--bg-glow:#262006}
+  body[data-tab="mas"]{--bg-glow:#1E0F33}
+  body.sheet-open{overflow:hidden}
+  :focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:8px}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.97);
+    border-bottom:1px solid var(--line);
+    padding:calc(var(--safe-t) + 10px) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
+  header.scrolled{padding-top:calc(var(--safe-t) + 6px);padding-bottom:6px}
+  header.scrolled .avatar-max{transform:scale(.82)}
+  header.scrolled .sub{display:none}
+  .hrow{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto}
+  .avatar-max{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    color:#fff;border:2px solid var(--azul);transition:transform .18s ease-out;
+    background:linear-gradient(160deg,#60A5FA,#1D4ED8);
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3)}
+  .avatar-max svg{width:24px;height:24px}
+  h1{font-size:1.25rem;font-weight:800;margin:0;line-height:1.15}
+  .sub{font-size:.9375rem;color:var(--mut)}
+  .pill{margin-left:auto;font-size:.9375rem;font-weight:700;padding:8px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:7px}
+  .pill svg{width:10px;height:10px;flex:0 0 auto}
+  .pill.on{color:#4ADE80;border-color:rgba(34,197,94,.55)}
+  .pill.off{color:#FBBF24;border-color:rgba(245,158,11,.55)}
+  main{padding-top:16px;padding-bottom:calc(168px + var(--safe-b));
+    padding-left:max(14px,var(--safe-l));padding-right:max(14px,var(--safe-r));
+    max-width:640px;margin:0 auto;width:100%}
   .screen{display:none}
-  .screen.active{display:block;animation:fade .18s ease}
-  @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-  .card h2{font-size:15px;margin:0 0 6px}
-  .card p{margin:6px 0;color:var(--mut);font-size:14px}
-  .big-btn{display:block;width:100%;text-align:center;background:var(--acc);color:#fff;border:none;
-    border-radius:12px;padding:15px;font-size:16px;font-weight:700;text-decoration:none;margin:10px 0 4px}
-  .big-btn:active{opacity:.85}
-  .ghost{display:block;width:100%;text-align:center;background:transparent;color:var(--acc);
-    border:1px solid var(--acc);border-radius:12px;padding:12px;font-size:15px;font-weight:600;text-decoration:none;margin-top:8px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
-  .stat b{display:block;font-size:20px}
-  .stat span{font-size:11px;color:var(--mut)}
-  .agent{display:flex;gap:12px;align-items:flex-start}
-  .ava{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-    font-weight:800;font-size:16px;color:#fff}
-  .agent .who{flex:1;min-width:0}
-  .agent .who b{font-size:15px}
-  .agent .who p{margin:2px 0 0;font-size:13px;color:var(--mut)}
-  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
-  .d-grn{background:var(--grn)} .d-yel{background:var(--yel)} .d-mut{background:#6e7681} .d-red{background:var(--red)}
-  .tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .screen.active{display:block;animation:fade .18s ease-out}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .honest-line{font-size:.9375rem;color:var(--mut);margin:2px 2px 12px}
+  /* Superficie 3D compartida: canto con sombra (sin animar border-width) + luz superior + glow por sección */
+  .surface3d{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow), 0 5px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07), 0 0 22px color-mix(in srgb, var(--sec) 14%, transparent);
+    position:relative;overflow:hidden}
+  .card3d{--sec:var(--azul);padding:18px;margin-bottom:14px}
+  .card3d::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--sec)}
+  .card3d.naranja{--sec:var(--naranja)} .card3d.verde{--sec:var(--verde)}
+  .card3d.amarillo{--sec:var(--amarillo)} .card3d.morado{--sec:var(--morado)}
+  .card3d h2{font-size:1.25rem;font-weight:700;margin:0 0 6px}
+  .card3d p{margin:6px 0;color:var(--mut);font-size:.9375rem}
+  .pressable{transition:transform .09s ease-out}
+  .pressable:active{transform:translateY(3px)}
+  .big-btn{--sec:var(--azul);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;text-align:center;
+    background:var(--azul);color:#fff;border:none;border-radius:16px;
+    box-shadow:0 5px 0 var(--azul-d), 0 0 20px color-mix(in srgb, var(--azul) 30%, transparent);
+    padding:15px;font-size:1.0625rem;font-weight:800;text-decoration:none;margin:12px 0 6px;cursor:pointer;font-family:inherit}
+  .big-btn:active{box-shadow:0 2px 0 var(--azul-d)}
+  .big-btn .shine{position:absolute;top:0;bottom:0;width:38%;left:-50%;opacity:0;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);pointer-events:none}
+  .big-btn.play .shine{animation:shine 1.4s ease-in-out 2}
+  @keyframes shine{0%{transform:translateX(0);opacity:0}25%{opacity:1}100%{transform:translateX(420%);opacity:0}}
+  .ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-align:center;background:transparent;color:#93C5FD;
+    border:1.5px solid var(--azul);border-radius:14px;box-shadow:0 3px 0 rgba(29,78,216,.55);
+    padding:12px;font-size:.9375rem;font-weight:700;text-decoration:none;margin-top:10px;cursor:pointer;font-family:inherit}
+  .ghost:active{box-shadow:0 1px 0 rgba(29,78,216,.55)}
+  .hero-grid{background-image:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px);background-size:100% 28px}
+  .hero{padding:16px}
+  .hero-row{display:flex;gap:12px;align-items:center}
+  .avatar-lg{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;
+    border:2px solid var(--azul);background:linear-gradient(160deg,#60A5FA,#1D4ED8);
+    box-shadow:0 5px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3)}
+  .avatar-lg svg{width:28px;height:28px}
+  .kicker{font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:#93C5FD;font-weight:800}
+  .hero h2{font-size:1.5rem;font-weight:800;margin:2px 0 4px}
+  .grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .tile{min-height:104px;border-radius:var(--radius);padding:14px;color:var(--txt);text-align:left;cursor:pointer;width:100%;font-family:inherit}
+  .tile b{display:block;font-size:1.125rem;font-weight:700;margin:8px 0 3px}
+  .tile span.desc{font-size:.9375rem;color:var(--mut);display:block}
+  .ic-badge{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+  .ic-badge svg{width:24px;height:24px}
+  .ic-badge.dark{color:#1A1400}
+  .stagger>*{opacity:0;transform:translateY(12px);transition:opacity .24s ease-out,transform .24s ease-out}
+  .stagger.inview>*{opacity:1;transform:none}
+  .stagger.inview>*:nth-child(2){transition-delay:.04s}.stagger.inview>*:nth-child(3){transition-delay:.08s}
+  .stagger.inview>*:nth-child(4){transition-delay:.12s}.stagger.inview>*:nth-child(5){transition-delay:.16s}
+  .stagger.inview>*:nth-child(6){transition-delay:.2s}.stagger.inview>*:nth-child(7){transition-delay:.24s}
+  .stagger.inview>*:nth-child(8){transition-delay:.28s}.stagger.inview>*:nth-child(9){transition-delay:.32s}
+  textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;
+    padding:12px;font-size:1.0625rem;font-family:inherit;min-height:96px;max-height:220px;resize:none;overflow-y:auto;overscroll-behavior:contain}
+  .status-ok{color:#4ADE80;font-size:.9375rem;font-weight:700}
+  .status-err{color:#FCA5A5;font-size:.9375rem;font-weight:700}
+  .small{font-size:.9375rem;color:var(--mut)}
+  .badge-ok{display:inline-flex;align-items:center;gap:6px;color:#4ADE80;border:1px solid rgba(34,197,94,.55);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9375rem;animation:pop .2s ease-out}
+  @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+  .installed-line{font-size:.9375rem;color:#4ADE80;font-weight:700;margin:0 2px 14px}
+  #install-banner{transform:translateY(16px);opacity:0;transition:transform .26s ease-out,opacity .26s ease-out;border-color:rgba(59,130,246,.55)}
+  #install-banner.inview{transform:none;opacity:1}
+  /* Diagrama de misión horizontal */
+  .diagram-h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
+  .diagram-h::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:var(--line)}
+  .node{text-align:center;position:relative;padding:0 2px}
+  .node-ic{width:54px;height:54px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;position:relative;z-index:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.25)}
+  .node-ic svg{width:26px;height:26px}
+  .node-num{display:block;font-size:1.75rem;font-weight:800;line-height:1.1;margin-top:6px}
+  .node b{display:block;font-size:.9375rem;font-weight:700}
+  .node span{font-size:.9375rem;color:var(--mut);display:block}
+  .rules{list-style:none;margin:8px 0 0;padding:0}
+  .rules li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem;min-height:52px}
+  .rules li:last-child{border-bottom:none}
+  .rules svg{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+  /* Equipo agrupado */
+  .group-head{position:sticky;top:var(--hh);z-index:5;background:rgba(11,16,32,.97);padding:10px 2px 8px;margin:14px 0 10px}
+  .group-head h3{font-size:1.125rem;font-weight:800;margin:0}
+  .group-head p{font-size:.9375rem;color:var(--mut);margin:2px 0 0}
+  .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;content-visibility:auto}
+  .agent-card{padding:0}
+  .agent-card.full{grid-column:1/-1}
+  .agent-btn{display:block;width:100%;min-height:64px;padding:14px;background:none;border:none;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer}
+  .agent-btn .ava{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
+  .agent-btn .ava svg{width:26px;height:26px}
+  .agent-btn b{font-size:1.0625rem;font-weight:700;display:block}
+  .agent-btn .role{font-size:.9375rem;color:var(--mut);margin:3px 0 0;display:block}
+  .agent-btn .chev{display:inline-block;color:var(--mut);font-weight:800}
+  .na-tag{display:inline-flex;align-items:center;gap:6px;font-size:.9375rem;font-weight:800;color:#E9D5FF;background:rgba(168,85,247,.25);border:1px solid rgba(168,85,247,.6);border-radius:999px;padding:4px 10px;margin-top:8px}
+  .na-tag svg{width:14px;height:14px}
+  .respaldo{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 8px, transparent 8px 16px),linear-gradient(180deg,var(--surface-2),var(--surface))}
+  /* Hoja inferior de detalle */
+  .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
+  .sheet-backdrop.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-bottom:none;
+    border-radius:24px 24px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);
+    padding:14px max(18px,var(--safe-r)) calc(20px + var(--safe-b)) max(18px,var(--safe-l));
+    transform:translateY(105%);transition:transform .26s ease-out}
+  .sheet.open{transform:none}
+  .sheet-inner{max-width:640px;margin:0 auto}
+  .sheet-grab{width:44px;height:5px;border-radius:999px;background:var(--line);margin:0 auto 12px}
+  .sheet-head{display:flex;align-items:center;gap:12px}
+  .sheet-head .ava{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
+  .sheet-head .ava svg{width:28px;height:28px}
+  .sheet-head h2{font-size:1.375rem;font-weight:800;margin:0}
+  .sheet-close{margin-left:auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:1.25rem;cursor:pointer;flex:0 0 auto}
+  .sheet h3{font-size:.9375rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:16px 0 4px}
+  .sheet p{font-size:1.0625rem;margin:0}
   .feed{list-style:none;margin:0;padding:0}
-  .feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem}
   .feed li:last-child{border-bottom:none}
-  .feed time{display:block;font-size:11px;color:var(--mut)}
-  .note{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--mut)}
-  textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;
-    padding:10px;font-size:15px;font-family:inherit;min-height:84px;resize:vertical}
-  .steps{margin:8px 0;padding-left:22px;color:var(--mut);font-size:14px}
-  .steps li{margin:7px 0}
-  .steps b{color:var(--txt)}
-  .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .feed time{display:block;font-size:.9375rem;color:var(--mut)}
+  .local-tag{display:inline-block;font-size:.9375rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+  .banner-off{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.5);border-radius:16px;padding:14px;font-size:.9375rem;margin-bottom:14px}
+  .mas-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;
+    padding:16px;margin-bottom:12px}
+  .mas-card b{font-size:1.125rem;font-weight:700;display:block}
+  .mas-card span.desc{font-size:.9375rem;color:var(--mut)}
+  .mas-card .arrow{margin-left:auto;font-size:1.375rem;color:var(--mut);font-weight:800}
+  .mas-panel{display:none}
+  .mas-panel.open{display:block;animation:fade .18s ease-out}
+  .steps-num{list-style:none;margin:10px 0;padding:0}
+  .steps-num li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.0625rem;min-height:52px}
+  .steps-num li:last-child{border-bottom:none}
+  .steps-num svg{width:22px;height:22px;flex:0 0 auto;margin-top:6px;color:var(--mut)}
+  .num{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.75rem;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
+  .check{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:1rem;min-height:52px;cursor:pointer}
   .check:last-child{border-bottom:none}
-  .check input{width:20px;height:20px;margin-top:1px;accent-color:var(--grn);flex:0 0 auto}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(22,27,34,.97);border-top:1px solid var(--line);
-    display:flex;padding-bottom:var(--safe-b)}
-  nav button{flex:1;background:none;border:none;color:var(--mut);padding:9px 2px 7px;font-size:11px;font-family:inherit;cursor:pointer}
-  nav button .ic{display:block;font-size:20px;line-height:1.1}
-  nav button.sel{color:var(--acc)}
+  .check input{width:24px;height:24px;accent-color:var(--verde);flex:0 0 auto}
+  .progress-track{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+  .progress-fill{height:100%;width:100%;background:var(--verde);border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform .25s ease-out}
+  .switch-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;font-size:1rem;background:none;border:none;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer;padding:6px 0}
+  .switch{margin-left:auto;width:56px;height:32px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);position:relative;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s ease-out}
+  .switch-row[aria-checked="true"] .switch{background:var(--azul)}
+  .switch-row[aria-checked="true"] .switch::after{transform:translateX(24px)}
+  .privacy-list{list-style:none;margin:8px 0 0;padding:0}
+  .privacy-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9375rem;min-height:48px}
+  .privacy-list li:last-child{border-bottom:none}
+  .privacy-list svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+  /* Mini-barra CTA fija sobre la barra de pestañas */
+  .sticky-cta{display:none}
+  .screen.active .sticky-cta{display:flex;position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(76px + var(--safe-b));z-index:15;width:min(640px,calc(100% - 28px));
+    padding-left:max(0px,var(--safe-l));padding-right:max(0px,var(--safe-r))}
+  .sticky-cta a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-align:center;
+    background:var(--azul);color:#fff;border-radius:16px;box-shadow:0 5px 0 var(--azul-d), 0 10px 28px rgba(0,0,0,.5);
+    padding:12px;font-size:1rem;font-weight:800;text-decoration:none}
+  .sticky-cta a:active{transform:translateY(3px);box-shadow:0 2px 0 var(--azul-d)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(22,30,54,.97);border-top:1px solid var(--line);
+    padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
+  .nav-inner{position:relative;display:flex;max-width:640px;margin:0 auto}
+  .nav-pill{position:absolute;top:8px;bottom:8px;border-radius:14px;transition:transform .2s ease-out, background .2s ease-out;pointer-events:none;will-change:transform}
+  nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 1px 8px;font-size:.9375rem;font-weight:600;font-family:inherit;cursor:pointer;min-height:62px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button svg{width:24px;height:24px}
+  nav button.sel{color:var(--txt);font-weight:800}
+  nav button.sel svg{fill:currentColor}
   .hidden{display:none!important}
-  #install-banner{border-color:var(--acc)}
-  .small{font-size:12px;color:var(--mut)}
+  /* Movimiento reducido completo: sistema y manual, incluidas las presiones :active */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .big-btn .shine{display:none}
+    .stagger>*{opacity:1;transform:none}
+    #install-banner{opacity:1;transform:none}
+    .sheet{transform:translateY(105%)}
+    .sheet.open{transform:none}
+  }
+  body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+  body.reduce-motion .big-btn .shine{display:none}
+  body.reduce-motion .stagger>*{opacity:1;transform:none}
+  body.reduce-motion #install-banner{opacity:1;transform:none}
 </style>
 </head>
-<body>
-<header>
+<body data-tab="chat">
+<header id="app-header">
   <div class="hrow">
-    <div class="logo">M</div>
+    <div class="avatar-max" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
     <div>
-      <h1>MUSE Command Center</h1>
+      <h1>Command Center</h1>
       <div class="sub">Fábrica multiagente de Ernesto</div>
     </div>
-    <span class="pill" id="net-pill">…</span>
+    <span class="pill" id="net-pill" role="status">…</span>
   </div>
 </header>
 
 <main>
-  <!-- INICIO / MISIONES -->
-  <section class="screen active" id="scr-inicio">
-    <div class="card" id="install-banner">
-      <h2>📲 Instala MUSE en tu pantalla de inicio</h2>
-      <p>Ten tu centro de mando como una app más del teléfono, sin pasar por tiendas.</p>
-      <button class="big-btn" id="btn-install">Instalar la app</button>
-      <button class="ghost" data-go="guia">Ver guía paso a paso</button>
+  <!-- CHAT -->
+  <section class="screen active" id="scr-chat" aria-label="Chat con Máximo">
+    <p class="honest-line">Los agentes en vivo se ven al abrir el Command Center en Muse.</p>
+    <div class="card3d surface3d hero hero-grid">
+      <div class="hero-row">
+        <div class="avatar-lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+        <div>
+          <div class="kicker">Tu coordinador</div>
+          <h2>Máximo</h2>
+        </div>
+      </div>
+      <p>Dime la misión y te traigo el resultado con evidencia.</p>
+      <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>▶ Abrir Command Center en vivo</a>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b id="st-agentes">9</b><span>puestos del equipo</span></div>
-      <div class="stat"><b id="st-misiones">—</b><span>misiones en Muse</span></div>
-      <div class="stat"><b id="st-auth">—</b><span>decisiones pendientes</span></div>
+    <div class="card3d surface3d" id="draft-card">
+      <h2>Borrador rápido de misión</h2>
+      <p>Escribe lo que quieres pedir; la misión arranca al pegarlo en Muse.</p>
+      <textarea id="draft" placeholder="Ej.: Prepárame el resumen de la semana…" aria-label="Borrador rápido de misión"></textarea>
+      <button class="ghost pressable" id="btn-copy" type="button">Copiar borrador</button>
+      <p class="small" id="draft-status" role="status"></p>
     </div>
 
-    <div class="card">
-      <h2>🎛️ Tu centro de mando en vivo</h2>
-      <p>Las misiones, la actividad de los agentes y tus autorizaciones viven en la app de Muse, con tu sesión segura. Esta PWA es tu puerta rápida: un toque y estás dentro.</p>
-      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir mi centro de mando</a>
-      <p class="small">Si la app de Muse está instalada, el enlace la abre directamente.</p>
+    <div class="grid2x2 stagger" aria-label="Accesos rápidos">
+      <button class="tile surface3d pressable" id="tile-write" type="button"><span class="ic-badge" style="background:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><b>Escribir misión</b><span class="desc">Prepara tu pedido en el borrador.</span></button>
+      <button class="tile surface3d pressable" data-go="misiones" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Misiones</b><span class="desc">Plan, ejecución, revisión y cierre.</span></button>
+      <button class="tile surface3d pressable" data-go="equipo" type="button"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Equipo</b><span class="desc">Los 9 puestos y quién revisa a quién.</span></button>
+      <button class="tile surface3d pressable" data-go="actividad" type="button"><span class="ic-badge dark" style="background:var(--amarillo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><b>Actividad</b><span class="desc">Tareas, relevos y eventos del equipo.</span></button>
     </div>
 
-    <div class="card">
-      <h2>📝 Borrador rápido de misión</h2>
-      <p>Escribe aquí lo que quieres pedir. Se guarda en este teléfono aunque no haya conexión; al abrir Muse lo pegas y arranca.</p>
-      <textarea id="draft" placeholder="Ej.: Revisa el cuadre del ciclo y prepárame el resumen…"></textarea>
-      <button class="ghost" id="btn-copy">Copiar borrador</button>
-      <p class="small" id="draft-status"></p>
+    <div class="card3d surface3d" id="install-banner">
+      <h2>Instala Command Center en tu pantalla de inicio</h2>
+      <p>Tu centro de mando como una app más del teléfono, sin pasar por tiendas.</p>
+      <button class="ghost pressable" id="btn-install" type="button">Instalar la app</button>
+      <button class="ghost pressable" data-go-mas="guia" type="button">Ver guía paso a paso</button>
     </div>
+    <p class="installed-line hidden" id="installed-badge">✓ Command Center instalada en tu pantalla de inicio.</p>
+  </section>
+
+  <!-- MISIONES -->
+  <section class="screen" id="scr-misiones" aria-label="Misiones">
+    <p class="honest-line">Tus misiones y su progreso viven en Muse con tus datos reales.</p>
+    <div class="card3d surface3d naranja">
+      <h2>Así trabaja cada misión</h2>
+      <div class="diagram-h" role="list" aria-label="Pasos de una misión">
+        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span><span class="node-num">1</span><b>Plan</b><span>Máximo divide la misión en tareas.</span></div>
+        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#FB923C,#C2410C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="node-num">2</span><b>Ejecución</b><span>Cada puesto trabaja su tarea.</span></div>
+        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#F472B6,#BE185D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="node-num">3</span><b>Revisión</b><span>Revisor y Auditor verifican la evidencia.</span></div>
+        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#4ADE80,#15803D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span><span class="node-num">4</span><b>Cierre</b><span>Resultado y bitácora registrados.</span></div>
+      </div>
+    </div>
+    <div class="card3d surface3d morado">
+      <h2>Reglas de la fábrica</h2>
+      <ul class="rules">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Nadie revisa su propio trabajo</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Revisor y Auditor son independientes</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Nada delicado se ejecuta sin tu sí</li>
+      </ul>
+    </div>
+    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Abrir misiones en vivo</a></div>
   </section>
 
   <!-- EQUIPO -->
-  <section class="screen" id="scr-equipo">
-    <div class="card"><h2>👥 El equipo</h2><p>Nueve puestos, cada uno con su trabajo. Nadie aprueba su propio trabajo: siempre revisa otro.</p></div>
-    <div id="team-list"></div>
-    <div class="note">El estado en vivo de cada agente (activo, esperando, bloqueado, relevado) se ve en la app de Muse, en el panel Orquesta en vivo.</div>
+  <section class="screen" id="scr-equipo" aria-label="Equipo">
+    <p class="honest-line">El estado en vivo de cada agente se ve en Muse; aquí conoces los puestos.</p>
+    <div id="team-groups"></div>
+    <p class="small" style="margin-top:12px">Toca un puesto para ver qué hace y quién lo revisa.</p>
+    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Ver equipo en vivo</a></div>
   </section>
 
   <!-- ACTIVIDAD -->
-  <section class="screen" id="scr-actividad">
-    <div class="card">
-      <h2>⚡ Actividad</h2>
-      <p>Qué está haciendo el equipo ahora mismo: tareas, revisiones, errores y relevos.</p>
-      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Ver actividad en vivo en Muse</a>
-    </div>
-    <div class="card">
-      <h2>Última actividad guardada en este teléfono</h2>
+  <section class="screen" id="scr-actividad" aria-label="Actividad">
+    <div class="banner-off hidden" id="offline-banner">Sin conexión — esta carcasa sigue funcionando; el centro en vivo necesita internet.</div>
+    <p class="honest-line">La actividad en directo del equipo se ve en Muse.</p>
+    <div class="card3d surface3d amarillo">
+      <h2>Guardado en este teléfono<span class="local-tag">Solo este teléfono</span></h2>
       <ul class="feed" id="feed-local"></ul>
-      <p class="small">Sin conexión, esta app muestra lo último guardado. La actividad completa y en directo está en Muse.</p>
     </div>
+    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Ver actividad en vivo en Muse</a></div>
   </section>
 
-  <!-- AUTORIZACIONES -->
-  <section class="screen" id="scr-autorizaciones">
-    <div class="card">
-      <h2>🔐 Autorizaciones</h2>
-      <p>Nada delicado se ejecuta sin tu sí: dinero, mensajes, publicaciones e infraestructura siempre piden tu aprobación, con la operación exacta delante.</p>
-      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Revisar decisiones en Muse</a>
-    </div>
-    <div class="note">Por seguridad, las autorizaciones solo se firman en línea dentro de Muse. Sin conexión puedes leer y preparar, nunca aprobar.</div>
-  </section>
+  <!-- MÁS -->
+  <section class="screen" id="scr-mas" aria-label="Más">
+    <div class="banner-off hidden" id="offline-banner-mas">Sin conexión — puedes leer y preparar; aprobar decisiones necesita internet.</div>
+    <p class="honest-line">Decisiones e historial viven en Muse; aquí preparas y aprendes.</p>
+    <button class="mas-card surface3d pressable" data-mas="autorizaciones" type="button" aria-expanded="false" aria-controls="mas-autorizaciones"><span class="ic-badge" style="background:var(--morado)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span><b>Autorizaciones</b><span class="desc">Tu sí, antes de lo delicado</span></span><span class="arrow" aria-hidden="true">›</span></button>
+    <button class="mas-card surface3d pressable" data-mas="historial" type="button" aria-expanded="false" aria-controls="mas-historial"><span class="ic-badge" style="background:var(--morado)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span><b>Historial</b><span class="desc">Resultados, evidencias y veredictos</span></span><span class="arrow" aria-hidden="true">›</span></button>
+    <button class="mas-card surface3d pressable" data-mas="guia" type="button" aria-expanded="false" aria-controls="mas-guia"><span class="ic-badge" style="background:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><span><b>Instalar en pantalla de inicio</b><span class="desc">Guía paso a paso y lista de arranque</span></span><span class="arrow" aria-hidden="true">›</span></button>
+    <button class="mas-card surface3d pressable" data-mas="privacidad" type="button" aria-expanded="false" aria-controls="mas-privacidad"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span><b>Privacidad</b><span class="desc">Qué guarda esta app y qué no</span></span><span class="arrow" aria-hidden="true">›</span></button>
 
-  <!-- HISTORIAL -->
-  <section class="screen" id="scr-historial">
-    <div class="card">
-      <h2>🗂️ Historial</h2>
-      <p>Misiones terminadas, resultados, evidencias y decisiones: todo queda registrado y se puede consultar.</p>
-      <a class="big-btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir historial en Muse</a>
+    <div class="mas-panel" id="mas-autorizaciones">
+      <div class="card3d surface3d morado">
+        <h2 tabindex="-1">Autorizaciones</h2>
+        <p>Nada delicado se ejecuta sin tu sí: dinero, mensajes, publicaciones e infraestructura, con la operación exacta delante.</p>
+        <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>Revisar decisiones en Muse</a>
+        <p>Las autorizaciones solo se firman en línea dentro de Muse. Sin conexión puedes leer y preparar, nunca aprobar. Los relevos no heredan permisos.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>En este teléfono</h2>
-      <ul class="feed" id="history-local"></ul>
-    </div>
-  </section>
 
-  <!-- GUÍA -->
-  <section class="screen" id="scr-guia">
-    <div class="card">
-      <h2>🍎 Instalar en iPhone (Safari)</h2>
-      <ol class="steps">
-        <li>Abre esta página en <b>Safari</b>.</li>
-        <li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li>
-        <li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>
-        <li>Confirma con <b>Añadir</b>. El icono MUSE queda en tu pantalla.</li>
-      </ol>
+    <div class="mas-panel" id="mas-historial">
+      <div class="card3d surface3d morado">
+        <h2 tabindex="-1">Historial</h2>
+        <p>Misiones terminadas, resultados, evidencias y veredictos están en el historial del Command Center dentro de Muse.</p>
+        <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>Abrir historial en Muse</a>
+      </div>
+      <div class="card3d surface3d">
+        <h2>Hitos en este teléfono<span class="local-tag">Solo este teléfono</span></h2>
+        <ul class="feed" id="history-local"></ul>
+      </div>
     </div>
-    <div class="card">
-      <h2>🤖 Instalar en Android</h2>
-      <ol class="steps">
-        <li>Abre esta página en <b>Chrome</b>.</li>
-        <li>Toca <b>Instalar la app</b> cuando aparezca el aviso, o el menú <b>⋮ → Instalar aplicación</b>.</li>
-        <li>Confirma. MUSE queda como una app más.</li>
-      </ol>
+
+    <div class="mas-panel" id="mas-guia">
+      <div class="card3d surface3d">
+        <h2 tabindex="-1">En iPhone (Safari)</h2>
+        <ol class="steps-num">
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Abre esta página en <b>Safari</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Toca <b>Compartir</b> (cuadrado con flecha hacia arriba).</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Elige <b>«Añadir a pantalla de inicio»</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Confirma con <b>Añadir</b>. El icono de Command Center queda en tu pantalla.</span></li>
+        </ol>
+        <p class="small">Si no ves «Añadir a pantalla de inicio», asegúrate de estar en Safari (no dentro de otra app) y desliza la lista de opciones hacia abajo.</p>
+      </div>
+      <div class="card3d surface3d">
+        <h2>En Android (Chrome)</h2>
+        <ol class="steps-num">
+          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg><span>Abre esta página en <b>Chrome</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">2</span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg><span>Toca <b>Instalar la app</b> cuando aparezca el aviso, o el menú <b>⋮ → Instalar aplicación</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Confirma. Command Center queda como una app más.</span></li>
+        </ol>
+      </div>
+      <div class="card3d surface3d verde">
+        <h2>Lista de arranque</h2>
+        <p>Tu arranque en este teléfono: <b id="check-progress-text">0 de 4</b></p>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="check-progress-fill"></div></div>
+        <div id="checklist"></div>
+        <p class="hidden" id="check-done"><span class="badge-ok">✓ Arranque completo</span></p>
+      </div>
     </div>
-    <div class="card">
-      <h2>✅ Lista de arranque</h2>
-      <div id="checklist"></div>
+
+    <div class="mas-panel" id="mas-privacidad">
+      <div class="card3d surface3d verde">
+        <h2 tabindex="-1">Privacidad</h2>
+        <p>Esta app no guarda contraseñas ni datos de tu negocio. Tu sesión y tus datos viven en la app de Muse.</p>
+        <p>Lo único guardado en este teléfono:</p>
+        <ul class="privacy-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu borrador de misión.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu lista de arranque.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Un registro local de hitos: primera apertura, borrador copiado, instalación y arranque completo.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>La fecha de tu última apertura.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu preferencia de animaciones.</li>
+        </ul>
+        <p>Nada de esto sale de este teléfono.</p>
+      </div>
     </div>
-    <div class="note">Esta PWA no guarda contraseñas ni datos de tu negocio. Tu sesión y tus datos viven en la app de Muse.</div>
+
+    <div class="card3d surface3d">
+      <button class="switch-row" id="reduce-switch" type="button" role="switch" aria-checked="false"><span>Reducir animaciones</span><span class="switch" aria-hidden="true"></span></button>
+      <p class="small">También se respeta el ajuste de movimiento reducido de tu teléfono.</p>
+    </div>
   </section>
 </main>
 
-<nav id="tabbar">
-  <button data-go="inicio" class="sel"><span class="ic">🏠</span>Inicio</button>
-  <button data-go="equipo"><span class="ic">👥</span>Equipo</button>
-  <button data-go="actividad"><span class="ic">⚡</span>Actividad</button>
-  <button data-go="autorizaciones"><span class="ic">🔐</span>Decisiones</button>
-  <button data-go="historial"><span class="ic">🗂️</span>Historial</button>
-  <button data-go="guia"><span class="ic">📲</span>Instalar</button>
+<div class="sheet-backdrop" id="sheet-backdrop"></div>
+<div class="sheet" id="agent-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="ava" id="sheet-ava" aria-hidden="true"></span>
+      <h2 id="sheet-name" tabindex="-1">Puesto</h2>
+      <button class="sheet-close pressable" id="sheet-close" type="button" aria-label="Cerrar detalle">✕</button>
+    </div>
+    <h3>Qué hace</h3>
+    <p id="sheet-role"></p>
+    <h3>Lo revisa</h3>
+    <p id="sheet-review"></p>
+    <a class="ghost pressable" id="sheet-live" href="https://muse.ai" target="_blank" rel="noopener">Ver en vivo en Muse</a>
+  </div>
+</div>
+
+<nav id="tabbar" aria-label="Secciones">
+  <div class="nav-inner">
+    <div class="nav-pill" id="nav-pill" aria-hidden="true"></div>
+    <button data-go="chat" class="sel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Chat</button>
+    <button data-go="misiones" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Misiones</button>
+    <button data-go="equipo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipo</button>
+    <button data-go="actividad" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Actividad</button>
+    <button data-go="mas" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
+  </div>
 </nav>
 
 <script>
 (function(){
   "use strict";
-  var LS = { draft:"musecc_draft", checks:"musecc_checks", feed:"musecc_feed", last:"musecc_last" };
+  var LS = { draft:"musecc_draft", checks:"musecc_checks", feed:"musecc_feed", last:"musecc_last", reduce:"musecc_reduce" };
+  var screens = { chat:"scr-chat", misiones:"scr-misiones", equipo:"scr-equipo", actividad:"scr-actividad", mas:"scr-mas" };
+  var navColors = { chat:"rgba(59,130,246,.18)", misiones:"rgba(249,115,22,.18)", equipo:"rgba(34,197,94,.18)", actividad:"rgba(250,204,21,.18)", mas:"rgba(168,85,247,.18)" };
+  var navOrder = ["chat","misiones","equipo","actividad","mas"];
+  var pillEl = document.getElementById("nav-pill");
+  var header = document.getElementById("app-header");
+  var current = "chat";
+  var scrollPos = {};
+  var seenTabs = {};
 
-  /* ---------- Navegación ---------- */
-  var screens = { inicio:"scr-inicio", equipo:"scr-equipo", actividad:"scr-actividad",
-                  autorizaciones:"scr-autorizaciones", historial:"scr-historial", guia:"scr-guia" };
+  function measureHeader(){
+    document.documentElement.style.setProperty("--hh", header.offsetHeight + "px");
+  }
+  function movePill(name){
+    var idx = navOrder.indexOf(name);
+    if (idx < 0) return;
+    var inner = pillEl.parentElement;
+    var w = inner.clientWidth / navOrder.length;
+    pillEl.style.width = (w - 12) + "px";
+    pillEl.style.transform = "translateX(" + (idx * w + 6) + "px)";
+    pillEl.style.background = navColors[name];
+  }
   function go(name){
+    scrollPos[current] = window.scrollY;
+    current = name;
+    document.body.setAttribute("data-tab", name);
     Object.keys(screens).forEach(function(k){
       document.getElementById(screens[k]).classList.toggle("active", k===name);
     });
     document.querySelectorAll("#tabbar button").forEach(function(b){
       b.classList.toggle("sel", b.getAttribute("data-go")===name);
     });
-    window.scrollTo(0,0);
+    movePill(name);
+    var y = seenTabs[name] ? (scrollPos[name] || 0) : 0;
+    seenTabs[name] = true;
+    requestAnimationFrame(function(){ window.scrollTo(0, y); measureHeader(); });
+  }
+  window.addEventListener("scroll", function(){
+    scrollPos[current] = window.scrollY;
+    var sc = window.scrollY > 24;
+    if (header.classList.contains("scrolled") !== sc){
+      header.classList.toggle("scrolled", sc);
+      measureHeader();
+    }
+  }, { passive:true });
+
+  /* Animación solo al entrar en vista, una vez; brillo máximo 2 ciclos */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      if (el.classList.contains("big-btn")) el.classList.add("play");
+      else el.classList.add("inview");
+      io.unobserve(el);
+    });
+  }, { threshold: 0.35 }) : null;
+  function watch(el){
+    if (!el) return;
+    if (io) io.observe(el);
+    else { el.classList.add("inview"); el.classList.add("play"); }
+  }
+  document.querySelectorAll(".big-btn").forEach(function(b){
+    watch(b);
+    b.addEventListener("animationend", function(){ b.classList.remove("play"); });
+  });
+  document.querySelectorAll(".stagger").forEach(watch);
+  watch(document.getElementById("install-banner"));
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) document.querySelectorAll(".big-btn.play").forEach(function(b){ b.classList.remove("play"); });
+  });
+
+  function setMasExpanded(name, open){
+    document.querySelectorAll("[data-mas]").forEach(function(b){
+      b.setAttribute("aria-expanded", (b.getAttribute("data-mas")===name && open) ? "true" : "false");
+    });
+  }
+  function openMas(name, focusIt){
+    go("mas");
+    document.querySelectorAll(".mas-panel").forEach(function(p){ p.classList.remove("open"); });
+    var panel = document.getElementById("mas-" + name);
+    if (!panel) return;
+    panel.classList.add("open");
+    setMasExpanded(name, true);
+    requestAnimationFrame(function(){
+      panel.scrollIntoView({ behavior:"smooth", block:"start" });
+      if (focusIt){
+        var h = panel.querySelector("h2");
+        if (h) setTimeout(function(){ h.focus({ preventScroll:true }); }, 320);
+      }
+    });
   }
   document.querySelectorAll("[data-go]").forEach(function(el){
     el.addEventListener("click", function(){ go(el.getAttribute("data-go")); });
   });
+  document.querySelectorAll("[data-mas]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var name = el.getAttribute("data-mas");
+      var panel = document.getElementById("mas-" + name);
+      var wasOpen = panel && panel.classList.contains("open");
+      document.querySelectorAll(".mas-panel").forEach(function(p){ p.classList.remove("open"); });
+      if (panel && !wasOpen){
+        panel.classList.add("open");
+        setMasExpanded(name, true);
+        panel.scrollIntoView({ behavior:"smooth", block:"start" });
+        var h = panel.querySelector("h2");
+        if (h) setTimeout(function(){ h.focus({ preventScroll:true }); }, 320);
+      } else setMasExpanded(name, false);
+    });
+  });
+  document.querySelectorAll("[data-go-mas]").forEach(function(el){
+    el.addEventListener("click", function(){ openMas(el.getAttribute("data-go-mas"), true); });
+  });
+  window.addEventListener("resize", function(){ movePill(current); measureHeader(); });
+  window.addEventListener("orientationchange", function(){ setTimeout(function(){ movePill(current); measureHeader(); }, 120); });
+  window.addEventListener("load", function(){ movePill(current); measureHeader(); });
+  movePill("chat"); measureHeader();
 
-  /* ---------- Estado de red ---------- */
+  var draftEl = document.getElementById("draft");
+  document.getElementById("tile-write").addEventListener("click", function(){
+    document.getElementById("draft-card").scrollIntoView({ behavior:"smooth", block:"start" });
+    setTimeout(function(){ draftEl.focus({ preventScroll:true }); }, 320);
+  });
+
   var pill = document.getElementById("net-pill");
   function net(){
     var on = navigator.onLine;
-    pill.textContent = on ? "● En línea" : "● Sin conexión";
+    pill.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>' + (on ? "En línea" : "Sin conexión");
     pill.className = "pill " + (on ? "on" : "off");
+    document.getElementById("offline-banner").classList.toggle("hidden", on);
+    document.getElementById("offline-banner-mas").classList.toggle("hidden", on);
   }
   window.addEventListener("online", net);
   window.addEventListener("offline", net);
   net();
 
-  /* ---------- Equipo ---------- */
-  var team = [
-    ["M","#2f81f7","Máximo","Coordinador: recibe la misión, reparte el trabajo y consolida.","grn"],
-    ["I","#3fb950","Investigador","Busca fuentes y contrasta afirmaciones con evidencia.","grn"],
-    ["D","#a371f7","Diseñador","Interfaces y documentos de diseño.","mut"],
-    ["P","#d29922","Programador","Escribe el código en su rama de trabajo.","mut"],
-    ["T","#39c5cf","Probador","Ejecuta las pruebas y reproduce fallos.","mut"],
-    ["R","#f778ba","Revisor","Primera revisión: verifica con evidencia real.","mut"],
-    ["A","#f85149","Auditor crítico","Segunda revisión: intenta refutar el trabajo.","mut"],
-    ["S","#8b949e","Agente de respaldo","Releva a quien falle y continúa sin empezar de cero.","mut"],
-    ["B","#79c0ff","Documentador","Bitácora y resúmenes para ti.","mut"]
+  function icon(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
+  var groups = [
+    { name:"Mando", desc:"Recibe la misión y consolida el resultado.", members:[
+      { name:"Máximo", color:"#60A5FA", color2:"#1D4ED8", full:true, icon:icon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'), role:"Coordinador: recibe la misión, la divide en tareas, reparte el trabajo y consolida el resultado con evidencia.", review:"Revisor y Auditor verifican el cierre y la evidencia." }
+    ]},
+    { name:"Producción", desc:"Investigan, diseñan, programan y documentan.", members:[
+      { name:"Investigador", color:"#4ADE80", color2:"#15803D", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'), role:"Busca fuentes y contrasta cada afirmación con evidencia.", review:"Revisor contrasta sus fuentes y afirmaciones." },
+      { name:"Diseñador", color:"#C084FC", color2:"#7E22CE", icon:icon('<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'), role:"Diseña interfaces y documentos antes de implementarlos.", review:"Revisor revisa el diseño antes de implementarlo." },
+      { name:"Programador", color:"#FB923C", color2:"#C2410C", icon:icon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'), role:"Escribe el código en su rama de trabajo, con su lease vigente.", review:"Probador y Revisor." },
+      { name:"Documentador", color:"#FDE047", color2:"#A16207", icon:icon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'), role:"Lleva la bitácora y prepara los resúmenes para ti.", review:"Revisor verifica la bitácora y los resúmenes." }
+    ]},
+    { name:"Control", desc:"Prueban y revisan sin tocar su propio trabajo.", members:[
+      { name:"Probador", color:"#22D3EE", color2:"#0E7490", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="m8.5 11 2 2 3.5-3.5"/>'), role:"Ejecuta pruebas, reproduce fallos y mide el resultado.", review:"Revisor revisa sus resultados y evidencias." },
+      { name:"Revisor", color:"#F472B6", color2:"#BE185D", icon:icon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'), role:"Primera revisión independiente, con evidencia real.", review:"Independiente: no lo revisa quien hizo el trabajo." },
+      { name:"Auditor crítico", color:"#F87171", color2:"#B91C1C", full:true, icon:icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'), role:"Segunda revisión: intenta refutar el trabajo antes de aprobarlo.", review:"Independiente: no lo revisa quien hizo el trabajo." }
+    ]},
+    { name:"Respaldo", desc:"Entra solo cuando un relevo está probado.", members:[
+      { name:"Agente de respaldo", color:"#94A3B8", color2:"#334155", full:true, respaldo:true, icon:icon('<path d="M12 2a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 11l-4 7M12 11l4 7M12 11v7"/><rect x="9" y="18" width="6" height="4" rx="1"/>'), role:"Sustituye a un puesto que falla o queda bloqueado, con el paquete de relevo completo.", review:"Solo entra con un relevo probado y su token vigente." }
+    ]}
   ];
-  document.getElementById("team-list").innerHTML = team.map(function(a){
-    return '<div class="card agent"><div class="ava" style="background:'+a[1]+'">'+a[0]+'</div>'+
-      '<div class="who"><b>'+a[2]+'</b><p><span class="dot d-'+a[4]+'"></span>'+a[3]+'</p></div></div>';
+  var flat = [];
+  groups.forEach(function(g){ g.members.forEach(function(m){ flat.push(m); }); });
+  var teamGroups = document.getElementById("team-groups");
+  var fi = 0;
+  teamGroups.innerHTML = groups.map(function(g){
+    var cards = g.members.map(function(a){
+      var i = fi++;
+      var tag = a.respaldo ? '<span class="na-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>No disponible</span>' : "";
+      var cls = "agent-card surface3d" + (a.full ? " full" : "") + (a.respaldo ? " respaldo" : "");
+      return '<article class="' + cls + '">' +
+        '<button class="agent-btn pressable" type="button" data-agent="' + i + '" aria-haspopup="dialog">' +
+        '<span class="ava" style="background:linear-gradient(160deg,' + a.color + ',' + a.color2 + ');border:2px solid ' + a.color2 + '">' + a.icon + '</span>' +
+        '<b>' + a.name + ' <span class="chev" aria-hidden="true">›</span></b>' +
+        '<span class="role">' + a.role + '</span>' + tag +
+        '</button></article>';
+    }).join("");
+    return '<div class="group-head"><h3>' + g.name + '</h3><p>' + g.desc + '</p></div><div class="team-grid stagger">' + cards + '</div>';
   }).join("");
+  teamGroups.querySelectorAll(".stagger").forEach(watch);
 
-  /* ---------- Actividad e historial locales ---------- */
+  var sheet = document.getElementById("agent-sheet");
+  var backdrop = document.getElementById("sheet-backdrop");
+  var lastOpener = null;
+  function openSheet(a, opener){
+    lastOpener = opener;
+    document.getElementById("sheet-ava").innerHTML = a.icon;
+    document.getElementById("sheet-ava").style.background = "linear-gradient(160deg," + a.color + "," + a.color2 + ")";
+    document.getElementById("sheet-name").textContent = a.name;
+    document.getElementById("sheet-role").textContent = a.role;
+    document.getElementById("sheet-review").textContent = a.review;
+    document.getElementById("sheet-live").textContent = a.respaldo ? "Ver el equipo en Muse" : "Ver en vivo en Muse";
+    sheet.classList.add("open");
+    backdrop.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    document.body.classList.add("sheet-open");
+    document.getElementById("sheet-name").focus({ preventScroll:true });
+  }
+  function closeSheet(){
+    sheet.classList.remove("open");
+    backdrop.classList.remove("open");
+    sheet.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("sheet-open");
+    if (lastOpener) lastOpener.focus({ preventScroll:true });
+  }
+  teamGroups.querySelectorAll("[data-agent]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openSheet(flat[+btn.getAttribute("data-agent")], btn); });
+  });
+  document.getElementById("sheet-close").addEventListener("click", closeSheet);
+  backdrop.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet(); });
+
   function loadFeed(){
     try { return JSON.parse(localStorage.getItem(LS.feed) || "[]"); } catch(e){ return []; }
   }
@@ -270,42 +661,61 @@
     try { return new Date(iso).toLocaleString("es", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
     catch(e){ return iso; }
   }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function isMilestone(x){ return /Primera apertura|instalada|Arranque completo/.test(x); }
   function renderFeed(){
     var f = loadFeed();
-    var html = f.length ? f.map(function(i){ return "<li>"+i.x+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
-                        : "<li>Todavía no hay actividad guardada en este teléfono.</li>";
-    document.getElementById("feed-local").innerHTML = html;
-    document.getElementById("history-local").innerHTML = html;
+    document.getElementById("feed-local").innerHTML = f.length
+      ? f.map(function(i){ return "<li>"+esc(i.x)+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
+      : "<li>Todavía no hay actividad guardada en este teléfono.</li>";
+    var h = f.filter(function(i){ return isMilestone(i.x); });
+    document.getElementById("history-local").innerHTML = h.length
+      ? h.map(function(i){ return "<li>"+esc(i.x)+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
+      : "<li>Todavía no hay hitos en este teléfono: aquí aparecerán la instalación y el arranque completo.</li>";
   }
   renderFeed();
-  var last = localStorage.getItem(LS.last);
-  if (!last) pushFeed("Primera apertura de MUSE Command Center en este teléfono.");
+  var last = null;
+  try { last = localStorage.getItem(LS.last); } catch(e){}
+  if (!last) pushFeed("Primera apertura de Command Center en este teléfono.");
   try { localStorage.setItem(LS.last, new Date().toISOString()); } catch(e){}
 
-  /* ---------- Borrador de misión ---------- */
-  var draft = document.getElementById("draft");
   var dstatus = document.getElementById("draft-status");
-  draft.value = localStorage.getItem(LS.draft) || "";
-  draft.addEventListener("input", function(){
-    try { localStorage.setItem(LS.draft, draft.value); } catch(e){}
-    dstatus.textContent = draft.value ? "Guardado en este teléfono ✓" : "";
+  var copyBtn = document.getElementById("btn-copy");
+  try { draftEl.value = localStorage.getItem(LS.draft) || ""; } catch(e){}
+  function growDraft(){
+    draftEl.style.height = "auto";
+    draftEl.style.height = Math.min(draftEl.scrollHeight, 220) + "px";
+  }
+  growDraft();
+  if (draftEl.value) { dstatus.textContent = "Guardado en este teléfono ✓"; dstatus.className = "status-ok"; }
+  draftEl.addEventListener("input", function(){
+    growDraft();
+    try { localStorage.setItem(LS.draft, draftEl.value); } catch(e){}
+    if (draftEl.value) { dstatus.textContent = "Guardado en este teléfono ✓"; dstatus.className = "status-ok"; }
+    else { dstatus.textContent = ""; dstatus.className = "small"; }
   });
-  document.getElementById("btn-copy").addEventListener("click", function(){
-    var t = draft.value.trim();
-    if (!t) { dstatus.textContent = "Escribe primero tu misión."; return; }
-    function done(){ dstatus.textContent = "Copiado ✓ Pégalo en Muse y arranca."; pushFeed("Borrador de misión copiado para Muse."); }
+  copyBtn.addEventListener("click", function(){
+    var t = draftEl.value.trim();
+    if (!t) { dstatus.textContent = "Escribe primero tu misión."; dstatus.className = "status-err"; return; }
+    function done(){
+      dstatus.textContent = "Copiado ✓ Pégalo en Muse y arranca."; dstatus.className = "status-ok";
+      copyBtn.textContent = "✓ Copiado";
+      setTimeout(function(){ copyBtn.textContent = "Copiar borrador"; }, 1600);
+      pushFeed("Borrador de misión copiado para Muse.");
+    }
+    function fail(){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; dstatus.className = "status-err"; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(done).catch(function(){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; });
+      navigator.clipboard.writeText(t).then(done).catch(fail);
     } else {
-      draft.select(); try { document.execCommand("copy"); done(); } catch(e){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; }
+      draftEl.select(); try { document.execCommand("copy"); done(); } catch(e){ fail(); }
     }
   });
 
-  /* ---------- Instalación ---------- */
   var deferred = null;
   var banner = document.getElementById("install-banner");
+  var installedBadge = document.getElementById("installed-badge");
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (standalone) banner.classList.add("hidden");
+  if (standalone) { banner.classList.add("hidden"); installedBadge.classList.remove("hidden"); }
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault(); deferred = e;
   });
@@ -313,21 +723,23 @@
     if (deferred) {
       deferred.prompt();
       deferred.userChoice.then(function(r){
-        if (r && r.outcome === "accepted") pushFeed("MUSE instalada en la pantalla de inicio.");
+        if (r && r.outcome === "accepted") {
+          pushFeed("Command Center instalada en la pantalla de inicio.");
+          banner.classList.add("hidden"); installedBadge.classList.remove("hidden");
+        }
         deferred = null;
       });
     } else {
-      go("guia");
+      openMas("guia", true);
     }
   });
   window.addEventListener("appinstalled", function(){
-    banner.classList.add("hidden");
-    pushFeed("MUSE instalada en la pantalla de inicio ✓");
+    banner.classList.add("hidden"); installedBadge.classList.remove("hidden");
+    pushFeed("Command Center instalada en la pantalla de inicio.");
   });
 
-  /* ---------- Lista de arranque ---------- */
   var checks = [
-    "Instalar MUSE en la pantalla de inicio",
+    "Instalar Command Center en la pantalla de inicio",
     "Abrir el centro de mando en Muse",
     "Lanzar la primera misión",
     "Revisar las decisiones pendientes"
@@ -335,6 +747,15 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(LS.checks) || "{}"); } catch(e){}
   var cl = document.getElementById("checklist");
+  function renderCheckProgress(){
+    var n = checks.filter(function(_, i){ return !!saved[i]; }).length;
+    document.getElementById("check-progress-text").textContent = n + " de 4";
+    document.getElementById("check-progress-fill").style.transform = "scaleX(" + (n / 4) + ")";
+    document.getElementById("check-done").classList.toggle("hidden", n !== 4);
+    if (n === 4 && !loadFeed().some(function(i){ return /Arranque completo/.test(i.x); })) {
+      pushFeed("Arranque completo en este teléfono.");
+    }
+  }
   cl.innerHTML = checks.map(function(c,i){
     return '<label class="check"><input type="checkbox" data-i="'+i+'"'+(saved[i]?" checked":"")+'>'+c+'</label>';
   }).join("");
@@ -342,10 +763,25 @@
     inp.addEventListener("change", function(){
       saved[inp.getAttribute("data-i")] = inp.checked;
       try { localStorage.setItem(LS.checks, JSON.stringify(saved)); } catch(e){}
+      renderCheckProgress();
     });
   });
+  renderCheckProgress();
 
-  /* ---------- Service worker ---------- */
+  var reduceSwitch = document.getElementById("reduce-switch");
+  var reduceOn = false;
+  try { reduceOn = localStorage.getItem(LS.reduce) === "1"; } catch(e){}
+  function applyReduce(){
+    document.body.classList.toggle("reduce-motion", reduceOn);
+    reduceSwitch.setAttribute("aria-checked", reduceOn ? "true" : "false");
+  }
+  applyReduce();
+  reduceSwitch.addEventListener("click", function(){
+    reduceOn = !reduceOn;
+    try { localStorage.setItem(LS.reduce, reduceOn ? "1" : "0"); } catch(e){}
+    applyReduce();
+  });
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function(){
       navigator.serviceWorker.register("sw.js").catch(function(){});
