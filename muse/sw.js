@@ -1,7 +1,7 @@
-/* Command Center — service worker
+/* Command Center — service worker (PWA v2)
    Carcasa: cache-first. Resto: stale-while-revalidate.
-   Sin datos ni credenciales: solo la carcasa instalable. */
-const CACHE = 'command-center-v5';
+   La carcasa no guarda credenciales; los datos vivos vienen del espejo por HTTPS. */
+const CACHE = 'command-center-v6';
 const SHELL = [
   './',
   './index.html',
@@ -29,6 +29,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
+  // La API del espejo nunca se cachea: datos vivos o nada.
+  if (url.pathname.includes('/api/')) return;
 
   const isShell = SHELL.some((p) => url.pathname.endsWith(p.replace('./', '/')) || url.pathname.endsWith('/muse/') || url.pathname.endsWith('/muse'));
 

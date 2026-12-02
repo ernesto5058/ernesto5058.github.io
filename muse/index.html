@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Command Center — Fábrica de Ernesto</title>
-<meta name="description" content="Command Center móvil de la fábrica multiagente de Ernesto: misiones, equipo, actividad, autorizaciones e historial. Los agentes en vivo se ven dentro de Muse.">
+<meta name="description" content="Command Center móvil de la fábrica multiagente de Ernesto: chat con Máximo, misiones, equipo, actividad, autorizaciones e historial.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -40,12 +40,9 @@
   header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.97);
     border-bottom:1px solid var(--line);
     padding:calc(var(--safe-t) + 10px) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
-  header.scrolled{padding-top:calc(var(--safe-t) + 6px);padding-bottom:6px}
-  header.scrolled .avatar-max{transform:scale(.82)}
-  header.scrolled .sub{display:none}
   .hrow{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto}
   .avatar-max{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-    color:#fff;border:2px solid var(--azul);transition:transform .18s ease-out;
+    color:#fff;border:2px solid var(--azul);
     background:linear-gradient(160deg,#60A5FA,#1D4ED8);
     box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3)}
   .avatar-max svg{width:24px;height:24px}
@@ -55,14 +52,23 @@
   .pill svg{width:10px;height:10px;flex:0 0 auto}
   .pill.on{color:#4ADE80;border-color:rgba(34,197,94,.55)}
   .pill.off{color:#FBBF24;border-color:rgba(245,158,11,.55)}
-  main{padding-top:16px;padding-bottom:calc(168px + var(--safe-b));
+  /* Presencia honesta de Máximo (desde heartbeat real) */
+  .presencia{max-width:640px;margin:8px auto 0;display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--mut)}
+  .presencia .punto{width:10px;height:10px;border-radius:50%;background:var(--gris);flex:0 0 auto}
+  .presencia.ok .punto{background:var(--verde)}
+  .presencia.tarde .punto{background:var(--amarillo)}
+  .presencia .refrescar{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--txt);font-size:1.1rem;cursor:pointer}
+  main{padding-top:14px;padding-bottom:calc(190px + var(--safe-b));
     padding-left:max(14px,var(--safe-l));padding-right:max(14px,var(--safe-r));
     max-width:640px;margin:0 auto;width:100%}
   .screen{display:none}
   .screen.active{display:block;animation:fade .18s ease-out}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .honest-line{font-size:.9375rem;color:var(--mut);margin:2px 2px 12px}
-  /* Superficie 3D compartida: canto con sombra (sin animar border-width) + luz superior + glow por sección */
+  .banner-ambar{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.55);border-radius:16px;padding:14px;font-size:.9375rem;margin:0 auto 14px;max-width:640px}
+  .banner-ambar b{color:#FBBF24}
+  .banner-ambar a{color:#FBBF24;font-weight:800}
+  .banner-verde{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.55);border-radius:16px;padding:14px;font-size:.9375rem;margin:0 auto 14px;max-width:640px}
   .surface3d{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
     border-radius:var(--radius);
     box-shadow:var(--shadow), 0 5px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07), 0 0 22px color-mix(in srgb, var(--sec) 14%, transparent);
@@ -79,24 +85,24 @@
     background:var(--azul);color:#fff;border:none;border-radius:16px;
     box-shadow:0 5px 0 var(--azul-d), 0 0 20px color-mix(in srgb, var(--azul) 30%, transparent);
     padding:15px;font-size:1.0625rem;font-weight:800;text-decoration:none;margin:12px 0 6px;cursor:pointer;font-family:inherit}
+  .big-btn.naranja{background:var(--naranja);box-shadow:0 5px 0 #C2410C, 0 0 20px rgba(249,115,22,.3)}
+  .big-btn:disabled{opacity:.45;box-shadow:none;cursor:default}
   .big-btn:active{box-shadow:0 2px 0 var(--azul-d)}
-  .big-btn .shine{position:absolute;top:0;bottom:0;width:38%;left:-50%;opacity:0;
-    background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);pointer-events:none}
-  .big-btn.play .shine{animation:shine 1.4s ease-in-out 2}
-  @keyframes shine{0%{transform:translateX(0);opacity:0}25%{opacity:1}100%{transform:translateX(420%);opacity:0}}
   .ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-align:center;background:transparent;color:#93C5FD;
     border:1.5px solid var(--azul);border-radius:14px;box-shadow:0 3px 0 rgba(29,78,216,.55);
     padding:12px;font-size:.9375rem;font-weight:700;text-decoration:none;margin-top:10px;cursor:pointer;font-family:inherit}
   .ghost:active{box-shadow:0 1px 0 rgba(29,78,216,.55)}
-  .hero-grid{background-image:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px);background-size:100% 28px}
-  .hero{padding:16px}
-  .hero-row{display:flex;gap:12px;align-items:center}
-  .avatar-lg{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;
-    border:2px solid var(--azul);background:linear-gradient(160deg,#60A5FA,#1D4ED8);
-    box-shadow:0 5px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3)}
-  .avatar-lg svg{width:28px;height:28px}
-  .kicker{font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:#93C5FD;font-weight:800}
-  .hero h2{font-size:1.5rem;font-weight:800;margin:2px 0 4px}
+  .ghost:disabled{opacity:.45}
+  .btn-aprobar{background:var(--verde);color:#06230F;border:none;border-radius:14px;min-height:52px;flex:1;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #15803D}
+  .btn-rechazar{background:transparent;color:#FCA5A5;border:1.5px solid var(--rojo);border-radius:14px;min-height:52px;flex:1;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 rgba(239,68,68,.5)}
+  .fila-botones{display:flex;gap:10px;margin-top:12px}
+  textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;
+    padding:12px;font-size:1.0625rem;font-family:inherit;min-height:96px;max-height:220px;resize:none;overflow-y:auto;overscroll-behavior:contain}
+  input[type="text"],input[type="password"],input[type="url"],select{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:1.0625rem;font-family:inherit;min-height:52px;margin:6px 0 10px}
+  label.campo{display:block;font-size:.9375rem;font-weight:700;color:var(--mut);margin-top:10px}
+  .small{font-size:.9375rem;color:var(--mut)}
+  .status-ok{color:#4ADE80;font-size:.9375rem;font-weight:700}
+  .status-err{color:#FCA5A5;font-size:.9375rem;font-weight:700}
   .grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
   .tile{min-height:104px;border-radius:var(--radius);padding:14px;color:var(--txt);text-align:left;cursor:pointer;width:100%;font-family:inherit}
   .tile b{display:block;font-size:1.125rem;font-weight:700;margin:8px 0 3px}
@@ -104,54 +110,76 @@
   .ic-badge{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
   .ic-badge svg{width:24px;height:24px}
   .ic-badge.dark{color:#1A1400}
-  .stagger>*{opacity:0;transform:translateY(12px);transition:opacity .24s ease-out,transform .24s ease-out}
-  .stagger.inview>*{opacity:1;transform:none}
-  .stagger.inview>*:nth-child(2){transition-delay:.04s}.stagger.inview>*:nth-child(3){transition-delay:.08s}
-  .stagger.inview>*:nth-child(4){transition-delay:.12s}.stagger.inview>*:nth-child(5){transition-delay:.16s}
-  .stagger.inview>*:nth-child(6){transition-delay:.2s}.stagger.inview>*:nth-child(7){transition-delay:.24s}
-  .stagger.inview>*:nth-child(8){transition-delay:.28s}.stagger.inview>*:nth-child(9){transition-delay:.32s}
-  textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;
-    padding:12px;font-size:1.0625rem;font-family:inherit;min-height:96px;max-height:220px;resize:none;overflow-y:auto;overscroll-behavior:contain}
-  .status-ok{color:#4ADE80;font-size:.9375rem;font-weight:700}
-  .status-err{color:#FCA5A5;font-size:.9375rem;font-weight:700}
-  .small{font-size:.9375rem;color:var(--mut)}
-  .badge-ok{display:inline-flex;align-items:center;gap:6px;color:#4ADE80;border:1px solid rgba(34,197,94,.55);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9375rem;animation:pop .2s ease-out}
-  @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
-  .installed-line{font-size:.9375rem;color:#4ADE80;font-weight:700;margin:0 2px 14px}
-  #install-banner{transform:translateY(16px);opacity:0;transition:transform .26s ease-out,opacity .26s ease-out;border-color:rgba(59,130,246,.55)}
-  #install-banner.inview{transform:none;opacity:1}
-  /* Diagrama de misión horizontal */
-  .diagram-h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
-  .diagram-h::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:var(--line)}
-  .node{text-align:center;position:relative;padding:0 2px}
-  .node-ic{width:54px;height:54px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;position:relative;z-index:1;
-    box-shadow:0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.25)}
-  .node-ic svg{width:26px;height:26px}
-  .node-num{display:block;font-size:1.75rem;font-weight:800;line-height:1.1;margin-top:6px}
-  .node b{display:block;font-size:.9375rem;font-weight:700}
-  .node span{font-size:.9375rem;color:var(--mut);display:block}
-  .rules{list-style:none;margin:8px 0 0;padding:0}
-  .rules li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem;min-height:52px}
-  .rules li:last-child{border-bottom:none}
-  .rules svg{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
-  /* Equipo agrupado */
+  /* Hilo de chat */
+  .hilo{display:flex;flex-direction:column;gap:10px;padding:4px 0 10px}
+  .burbuja{max-width:86%;padding:12px 14px;border-radius:18px;font-size:1rem;overflow-wrap:break-word}
+  .burbuja.yo{align-self:flex-end;background:linear-gradient(180deg,#2563EB,#1D4ED8);color:#fff;border-bottom-right-radius:6px}
+  .burbuja.otro{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .burbuja .autor{font-size:.8125rem;font-weight:800;opacity:.85;display:block;margin-bottom:4px}
+  .burbuja .tipo-tag{display:inline-block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border:1px solid currentColor;border-radius:999px;padding:2px 8px;margin-bottom:6px;opacity:.85}
+  .indicador{align-self:flex-end;font-size:.8125rem;color:var(--mut);margin-top:-6px}
+  .indicador.visto{color:#93C5FD}
+  .foto-grid{display:grid;gap:6px;margin-bottom:8px}
+  .foto-grid.una{grid-template-columns:1fr;max-width:240px}
+  .foto-grid.varias{grid-template-columns:1fr 1fr;max-width:280px}
+  .foto-grid button{border:none;padding:0;background:none;cursor:pointer;border-radius:16px;overflow:hidden;position:relative;min-height:44px}
+  .foto-grid img{width:100%;height:100%;object-fit:cover;display:block;border-radius:16px}
+  .foto-grid.una img{aspect-ratio:4/3}
+  .foto-grid.varias img{aspect-ratio:1/1}
+  .chip-subida{position:absolute;inset:auto 6px 6px 6px;background:rgba(0,0,0,.65);color:#fff;font-size:.8125rem;font-weight:700;border-radius:10px;padding:6px 8px;text-align:center}
+  .chip-subida.error{background:rgba(185,28,28,.85)}
+  .foto-error{font-size:.875rem;font-weight:700;color:#FCA5A5;margin-top:6px}
+  .foto-error button{min-height:44px;border:1px solid var(--rojo);background:transparent;color:#FCA5A5;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;margin-left:8px;font-family:inherit}
+  .pastilla-nuevos{position:sticky;bottom:8px;align-self:center;background:var(--azul);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);min-height:48px;font-family:inherit;z-index:5}
+  /* Compositor */
+  .composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-b));z-index:16;width:min(640px,calc(100% - 28px));
+    background:rgba(22,30,54,.98);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
+  .composer .fila{display:flex;gap:8px;align-items:flex-end}
+  .btn-adjuntar{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--txt);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .btn-enviar{width:44px;height:44px;min-width:44px;border-radius:50%;border:none;background:var(--azul);color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .btn-enviar:disabled{opacity:.4}
+  .composer textarea{min-height:44px;max-height:140px;flex:1}
+  .bandeja{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+  .bandeja .mini{position:relative;flex:0 0 auto}
+  .bandeja img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block}
+  .bandeja .quitar{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:none;background:#111827;color:#fff;cursor:pointer;font-size:.9rem}
+  .bandeja .contador{font-size:.8125rem;color:var(--mut);align-self:center;white-space:nowrap}
+  .composer .ayuda{font-size:.8125rem;color:var(--mut);margin:6px 2px 0}
+  /* Misiones */
+  .mision-card{width:100%;text-align:left;color:var(--txt);font-family:inherit;cursor:pointer;padding:16px;margin-bottom:12px}
+  .mision-card h3{margin:0 0 4px;font-size:1.0625rem}
+  .mision-card .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.875rem;color:var(--mut);margin-top:8px;align-items:center}
+  .estado-tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:.8125rem;font-weight:800;border:1px solid var(--line)}
+  .estado-tag.en_cola{color:#FBBF24;border-color:rgba(245,158,11,.6)}
+  .estado-tag.en_curso{color:#93C5FD;border-color:rgba(59,130,246,.6)}
+  .estado-tag.en_revision{color:#F9A8D4;border-color:rgba(236,72,153,.6)}
+  .estado-tag.terminada{color:#4ADE80;border-color:rgba(34,197,94,.6)}
+  .estado-tag.pausada{color:#FCA5A5;border-color:rgba(239,68,68,.6)}
+  .estado-tag.nueva{color:#fff;background:var(--naranja);border-color:var(--naranja)}
+  .progreso-track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+  .progreso-fill{height:100%;background:var(--naranja);border-radius:999px}
+  .btn-volver{min-height:48px;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:12px}
+  .tarea-fila{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem;align-items:flex-start}
+  .tarea-fila:last-child{border-bottom:none}
+  .tarea-fila .info{flex:1}
+  .tarea-fila .puesto{color:var(--mut);font-size:.875rem}
+  /* Equipo */
   .group-head{position:sticky;top:var(--hh);z-index:5;background:rgba(11,16,32,.97);padding:10px 2px 8px;margin:14px 0 10px}
   .group-head h3{font-size:1.125rem;font-weight:800;margin:0}
   .group-head p{font-size:.9375rem;color:var(--mut);margin:2px 0 0}
-  .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;content-visibility:auto}
+  .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .agent-card{padding:0}
   .agent-card.full{grid-column:1/-1}
   .agent-btn{display:block;width:100%;min-height:64px;padding:14px;background:none;border:none;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer}
-  .agent-btn .ava{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;
-    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
+  .agent-btn .ava{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
   .agent-btn .ava svg{width:26px;height:26px}
   .agent-btn b{font-size:1.0625rem;font-weight:700;display:block}
   .agent-btn .role{font-size:.9375rem;color:var(--mut);margin:3px 0 0;display:block}
-  .agent-btn .chev{display:inline-block;color:var(--mut);font-weight:800}
   .na-tag{display:inline-flex;align-items:center;gap:6px;font-size:.9375rem;font-weight:800;color:#E9D5FF;background:rgba(168,85,247,.25);border:1px solid rgba(168,85,247,.6);border-radius:999px;padding:4px 10px;margin-top:8px}
-  .na-tag svg{width:14px;height:14px}
+  .ok-tag{display:inline-flex;align-items:center;gap:6px;font-size:.9375rem;font-weight:800;color:#4ADE80;border:1px solid rgba(34,197,94,.6);border-radius:999px;padding:4px 10px;margin-top:8px}
+  .busy-tag{display:inline-flex;align-items:center;gap:6px;font-size:.9375rem;font-weight:800;color:#93C5FD;border:1px solid rgba(59,130,246,.6);border-radius:999px;padding:4px 10px;margin-top:8px}
   .respaldo{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 8px, transparent 8px 16px),linear-gradient(180deg,var(--surface-2),var(--surface))}
-  /* Hoja inferior de detalle */
+  /* Hojas inferiores */
   .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
   .sheet-backdrop.open{opacity:1;pointer-events:auto}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
@@ -163,21 +191,29 @@
   .sheet-inner{max-width:640px;margin:0 auto}
   .sheet-grab{width:44px;height:5px;border-radius:999px;background:var(--line);margin:0 auto 12px}
   .sheet-head{display:flex;align-items:center;gap:12px}
-  .sheet-head .ava{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;
-    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
-  .sheet-head .ava svg{width:28px;height:28px}
   .sheet-head h2{font-size:1.375rem;font-weight:800;margin:0}
   .sheet-close{margin-left:auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:1.25rem;cursor:pointer;flex:0 0 auto}
   .sheet h3{font-size:.9375rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:16px 0 4px}
-  .sheet p{font-size:1.0625rem;margin:0}
+  .opcion-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;background:none;border:none;border-bottom:1px solid var(--line);color:var(--txt);font-size:1.0625rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:left;padding:10px 2px}
+  .opcion-fila:last-child{border-bottom:none}
+  .resumen-mision{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-wrap;overflow-wrap:break-word}
+  /* Visor de foto */
+  .visor{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
+  .visor.open{display:flex}
+  .visor .barra{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) max(14px,var(--safe-r)) 10px max(14px,var(--safe-l));color:#fff}
+  .visor .barra button{min-width:48px;min-height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:1.2rem;cursor:pointer}
+  .visor .contador{font-weight:800}
+  .visor .zona{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y pinch-zoom}
+  .visor img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease-out}
+  .visor .pie{color:#E5E7EB;padding:10px max(14px,var(--safe-r)) calc(14px + var(--safe-b)) max(14px,var(--safe-l));font-size:.9375rem;text-align:center}
+  .visor .descargar{color:#93C5FD;font-weight:800;text-decoration:none}
+  /* Más / listas */
   .feed{list-style:none;margin:0;padding:0}
   .feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem}
   .feed li:last-child{border-bottom:none}
   .feed time{display:block;font-size:.9375rem;color:var(--mut)}
   .local-tag{display:inline-block;font-size:.9375rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
-  .banner-off{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.5);border-radius:16px;padding:14px;font-size:.9375rem;margin-bottom:14px}
-  .mas-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;
-    padding:16px;margin-bottom:12px}
+  .mas-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;padding:16px;margin-bottom:12px}
   .mas-card b{font-size:1.125rem;font-weight:700;display:block}
   .mas-card span.desc{font-size:.9375rem;color:var(--mut)}
   .mas-card .arrow{margin-left:auto;font-size:1.375rem;color:var(--mut);font-weight:800}
@@ -186,14 +222,13 @@
   .steps-num{list-style:none;margin:10px 0;padding:0}
   .steps-num li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.0625rem;min-height:52px}
   .steps-num li:last-child{border-bottom:none}
-  .steps-num svg{width:22px;height:22px;flex:0 0 auto;margin-top:6px;color:var(--mut)}
-  .num{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.75rem;
-    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
+  .num{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.75rem;box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25)}
   .check{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:1rem;min-height:52px;cursor:pointer}
   .check:last-child{border-bottom:none}
   .check input{width:24px;height:24px;accent-color:var(--verde);flex:0 0 auto}
   .progress-track{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
   .progress-fill{height:100%;width:100%;background:var(--verde);border-radius:999px;transform:scaleX(0);transform-origin:left center;transition:transform .25s ease-out}
+  .badge-ok{display:inline-flex;align-items:center;gap:6px;color:#4ADE80;border:1px solid rgba(34,197,94,.55);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9375rem}
   .switch-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;font-size:1rem;background:none;border:none;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer;padding:6px 0}
   .switch{margin-left:auto;width:56px;height:32px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);position:relative;flex:0 0 auto}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s ease-out}
@@ -203,40 +238,24 @@
   .privacy-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9375rem;min-height:48px}
   .privacy-list li:last-child{border-bottom:none}
   .privacy-list svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
-  /* Mini-barra CTA fija sobre la barra de pestañas */
-  .sticky-cta{display:none}
-  .screen.active .sticky-cta{display:flex;position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(76px + var(--safe-b));z-index:15;width:min(640px,calc(100% - 28px));
-    padding-left:max(0px,var(--safe-l));padding-right:max(0px,var(--safe-r))}
-  .sticky-cta a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-align:center;
-    background:var(--azul);color:#fff;border-radius:16px;box-shadow:0 5px 0 var(--azul-d), 0 10px 28px rgba(0,0,0,.5);
-    padding:12px;font-size:1rem;font-weight:800;text-decoration:none}
-  .sticky-cta a:active{transform:translateY(3px);box-shadow:0 2px 0 var(--azul-d)}
+  .aut-card{padding:16px;margin-bottom:12px}
+  .aut-card .hash{font-family:ui-monospace,Menlo,monospace;font-size:.875rem;color:var(--mut)}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(22,30,54,.97);border-top:1px solid var(--line);
     padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
   .nav-inner{position:relative;display:flex;max-width:640px;margin:0 auto}
   .nav-pill{position:absolute;top:8px;bottom:8px;border-radius:14px;transition:transform .2s ease-out;pointer-events:none}
-  .nav-pill.moving{will-change:transform}
   nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 1px 8px;font-size:.9375rem;font-weight:600;font-family:inherit;cursor:pointer;min-height:62px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px}
   nav button svg{width:24px;height:24px}
   nav button.sel{color:var(--txt);font-weight:800}
-  nav button.sel svg{fill:currentColor}
   .hidden{display:none!important}
-  /* Movimiento reducido completo: sistema y manual, incluidas las presiones :active */
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
-    .big-btn .shine{display:none}
-    .stagger>*{opacity:1;transform:none}
-    #install-banner{opacity:1;transform:none}
     .sheet{transform:translateY(105%)}
     .sheet.open{transform:none}
-    .pressable:active,.sticky-cta a:active{transform:none}
+    .pressable:active{transform:none}
   }
   body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
-  body.reduce-motion .big-btn .shine{display:none}
-  body.reduce-motion .stagger>*{opacity:1;transform:none}
-  body.reduce-motion #install-banner{opacity:1;transform:none}
-  body.reduce-motion .pressable:active,body.reduce-motion .sticky-cta a:active{transform:none}
+  body.reduce-motion .pressable:active{transform:none}
 </style>
 </head>
 <body data-tab="chat">
@@ -249,117 +268,122 @@
     </div>
     <span class="pill" id="net-pill" role="status">…</span>
   </div>
+  <div class="presencia" id="presencia" role="status">
+    <span class="punto" aria-hidden="true"></span>
+    <span id="presencia-texto">Comprobando la fábrica…</span>
+    <button class="refrescar pressable" id="btn-refrescar" type="button" aria-label="Actualizar ahora">↻</button>
+  </div>
 </header>
 
 <main>
+  <div class="banner-ambar hidden" id="banner-espejo-apagado" role="status">
+    <b>Espejo aún no encendido · Estás viendo la carcasa. Tus misiones reales están en Muse.</b>
+    <a href="https://muse.ai" target="_blank" rel="noopener">Abrir Muse</a>
+  </div>
+  <div class="banner-verde hidden" id="banner-espejo-conectado" role="status">Espejo conectado · Ya ves tu fábrica en vivo.</div>
+  <div class="banner-ambar hidden" id="banner-sin-conexion" role="status">Sin conexión · Puedes escribir y adjuntar fotos; se enviarán al volver.</div>
+
   <!-- CHAT -->
   <section class="screen active" id="scr-chat" aria-label="Chat con Máximo">
-    <p class="honest-line">Los agentes en vivo se ven al abrir el Command Center en Muse.</p>
-    <div class="card3d surface3d hero hero-grid">
-      <div class="hero-row">
-        <div class="avatar-lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
-        <div>
-          <div class="kicker">Tu coordinador</div>
-          <h2>Máximo</h2>
-        </div>
-      </div>
-      <p>Dime la misión y te traigo el resultado con evidencia.</p>
-      <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>▶ Abrir Command Center en vivo</a>
-    </div>
-
-    <div class="card3d surface3d" id="draft-card">
-      <h2>Borrador rápido de misión</h2>
-      <p>Escribe lo que quieres pedir; la misión arranca al pegarlo en Muse.</p>
-      <textarea id="draft" placeholder="Ej.: Prepárame el resumen de la semana…" aria-label="Borrador rápido de misión"></textarea>
-      <button class="ghost pressable" id="btn-copy" type="button">Copiar borrador</button>
-      <p class="small" id="draft-status" role="status"></p>
-    </div>
-
-    <div class="grid2x2 stagger" aria-label="Accesos rápidos">
-      <button class="tile surface3d pressable" id="tile-write" type="button"><span class="ic-badge" style="background:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><b>Escribir misión</b><span class="desc">Prepara tu pedido en el borrador.</span></button>
-      <button class="tile surface3d pressable" data-go="misiones" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Misiones</b><span class="desc">Plan, ejecución, revisión y cierre.</span></button>
-      <button class="tile surface3d pressable" data-go="equipo" type="button"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Equipo</b><span class="desc">Los 9 puestos y quién revisa a quién.</span></button>
+    <p class="honest-line">Máximo revisa cada ~3 min. No es un chat instantáneo.</p>
+    <div class="hilo" id="hilo-general" aria-live="polite"></div>
+    <button class="pastilla-nuevos hidden" id="pastilla-nuevos-general" type="button">Mensajes nuevos ↓</button>
+    <div class="grid2x2" aria-label="Accesos rápidos" style="margin-top:14px">
+      <button class="tile surface3d pressable" id="tile-nueva-mision" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Escribir misión</b><span class="desc">Directo a la fábrica, con fotos si quieres.</span></button>
+      <button class="tile surface3d pressable" data-go="misiones" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></span><b>Misiones</b><span class="desc">Plan, ejecución, revisión y cierre.</span></button>
+      <button class="tile surface3d pressable" data-go="equipo" type="button"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Equipo</b><span class="desc">Los 9 puestos y su estado real.</span></button>
       <button class="tile surface3d pressable" data-go="actividad" type="button"><span class="ic-badge dark" style="background:var(--amarillo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><b>Actividad</b><span class="desc">Tareas, relevos y eventos del equipo.</span></button>
     </div>
-
     <div class="card3d surface3d" id="install-banner">
       <h2>Instala Command Center en tu pantalla de inicio</h2>
       <p>Tu centro de mando como una app más del teléfono, sin pasar por tiendas.</p>
       <button class="ghost pressable" id="btn-install" type="button">Instalar la app</button>
       <button class="ghost pressable" data-go-mas="guia" type="button">Ver guía paso a paso</button>
     </div>
-    <p class="installed-line hidden" id="installed-badge">✓ Command Center instalada en tu pantalla de inicio.</p>
+    <p class="status-ok hidden" id="installed-badge">✓ Command Center instalada en tu pantalla de inicio.</p>
   </section>
 
   <!-- MISIONES -->
   <section class="screen" id="scr-misiones" aria-label="Misiones">
-    <p class="honest-line">Tus misiones y su progreso viven en Muse con tus datos reales.</p>
-    <div class="card3d surface3d naranja">
-      <h2>Así trabaja cada misión</h2>
-      <div class="diagram-h" role="list" aria-label="Pasos de una misión">
-        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span><span class="node-num">1</span><b>Plan</b><span>Máximo divide la misión en tareas.</span></div>
-        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#FB923C,#C2410C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="node-num">2</span><b>Ejecución</b><span>Cada puesto trabaja su tarea.</span></div>
-        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#F472B6,#BE185D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="node-num">3</span><b>Revisión</b><span>Revisor y Auditor verifican la evidencia.</span></div>
-        <div class="node" role="listitem"><span class="node-ic" style="background:linear-gradient(160deg,#4ADE80,#15803D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span><span class="node-num">4</span><b>Cierre</b><span>Resultado y bitácora registrados.</span></div>
+    <div id="misiones-lista-vista">
+      <button class="big-btn naranja pressable" id="btn-nueva-mision" type="button">+ Nueva misión</button>
+      <p class="status-err hidden" id="nueva-mision-aviso">El espejo aún no está encendido: todavía no puedes enviar misiones desde aquí.</p>
+      <div id="misiones-lista" style="margin-top:14px"></div>
+      <div class="card3d surface3d morado">
+        <h2>Reglas de la fábrica</h2>
+        <p>Nadie revisa su propio trabajo · Revisor y Auditor son independientes · Nada delicado se ejecuta sin tu sí.</p>
       </div>
     </div>
-    <div class="card3d surface3d morado">
-      <h2>Reglas de la fábrica</h2>
-      <ul class="rules">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Nadie revisa su propio trabajo</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Revisor y Auditor son independientes</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Nada delicado se ejecuta sin tu sí</li>
-      </ul>
+    <div id="mision-hilo-vista" class="hidden">
+      <button class="btn-volver pressable" id="btn-volver-misiones" type="button">‹ Misiones</button>
+      <div class="banner-verde hidden" id="banner-mision-enviada" role="status">Misión enviada · En cola de revisión</div>
+      <div class="card3d surface3d naranja">
+        <h2 id="hilo-mision-titulo">Misión</h2>
+        <p id="hilo-mision-meta"></p>
+        <h3 style="font-size:.9375rem;text-transform:uppercase;color:var(--mut);letter-spacing:.05em">Tareas</h3>
+        <div id="hilo-mision-tareas"></div>
+      </div>
+      <div class="hilo" id="hilo-mision" aria-live="polite"></div>
+      <button class="pastilla-nuevos hidden" id="pastilla-nuevos-mision" type="button">Mensajes nuevos ↓</button>
+      <div class="card3d surface3d amarillo">
+        <h2>Eventos de esta misión</h2>
+        <ul class="feed" id="hilo-mision-eventos"></ul>
+      </div>
     </div>
-    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Abrir misiones en vivo</a></div>
   </section>
 
   <!-- EQUIPO -->
   <section class="screen" id="scr-equipo" aria-label="Equipo">
-    <p class="honest-line">El estado en vivo de cada agente se ve en Muse; aquí conoces los puestos.</p>
+    <p class="honest-line" id="equipo-nota">Los 9 puestos de la fábrica y su estado real.</p>
     <div id="team-groups"></div>
     <p class="small" style="margin-top:12px">Toca un puesto para ver qué hace y quién lo revisa.</p>
-    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Ver equipo en vivo</a></div>
   </section>
 
   <!-- ACTIVIDAD -->
   <section class="screen" id="scr-actividad" aria-label="Actividad">
-    <div class="banner-off hidden" id="offline-banner">Sin conexión — esta carcasa sigue funcionando; el centro en vivo necesita internet.</div>
-    <p class="honest-line">La actividad en directo del equipo se ve en Muse.</p>
     <div class="card3d surface3d amarillo">
-      <h2>Guardado en este teléfono<span class="local-tag">Solo este teléfono</span></h2>
-      <ul class="feed" id="feed-local"></ul>
+      <h2 id="actividad-titulo">Actividad de la fábrica</h2>
+      <ul class="feed" id="feed-actividad"></ul>
     </div>
-    <div class="sticky-cta"><a href="https://muse.ai" target="_blank" rel="noopener">Ver actividad en vivo en Muse</a></div>
   </section>
 
   <!-- MÁS -->
   <section class="screen" id="scr-mas" aria-label="Más">
-    <div class="banner-off hidden" id="offline-banner-mas">Sin conexión — puedes leer y preparar; aprobar decisiones necesita internet.</div>
-    <p class="honest-line">Decisiones e historial viven en Muse; aquí preparas y aprendes.</p>
     <button class="mas-card surface3d pressable" data-mas="autorizaciones" type="button" aria-expanded="false" aria-controls="mas-autorizaciones"><span class="ic-badge" style="background:var(--morado)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span><b>Autorizaciones</b><span class="desc">Tu sí, antes de lo delicado</span></span><span class="arrow" aria-hidden="true">›</span></button>
     <button class="mas-card surface3d pressable" data-mas="historial" type="button" aria-expanded="false" aria-controls="mas-historial"><span class="ic-badge" style="background:var(--morado)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span><b>Historial</b><span class="desc">Resultados, evidencias y veredictos</span></span><span class="arrow" aria-hidden="true">›</span></button>
+    <button class="mas-card surface3d pressable" data-mas="espejo" type="button" aria-expanded="false" aria-controls="mas-espejo"><span class="ic-badge" style="background:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span><b>Espejo en vivo</b><span class="desc">Conexión con tu fábrica</span></span><span class="arrow" aria-hidden="true">›</span></button>
     <button class="mas-card surface3d pressable" data-mas="guia" type="button" aria-expanded="false" aria-controls="mas-guia"><span class="ic-badge" style="background:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><span><b>Instalar en pantalla de inicio</b><span class="desc">Guía paso a paso y lista de arranque</span></span><span class="arrow" aria-hidden="true">›</span></button>
     <button class="mas-card surface3d pressable" data-mas="privacidad" type="button" aria-expanded="false" aria-controls="mas-privacidad"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span><b>Privacidad</b><span class="desc">Qué guarda esta app y qué no</span></span><span class="arrow" aria-hidden="true">›</span></button>
 
     <div class="mas-panel" id="mas-autorizaciones">
       <div class="card3d surface3d morado">
         <h2 tabindex="-1">Autorizaciones</h2>
-        <p>Nada delicado se ejecuta sin tu sí: dinero, mensajes, publicaciones e infraestructura, con la operación exacta delante.</p>
-        <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>Revisar decisiones en Muse</a>
-        <p>Las autorizaciones solo se firman en línea dentro de Muse. Sin conexión puedes leer y preparar, nunca aprobar. Los relevos no heredan permisos.</p>
+        <p>Nada delicado se ejecuta sin tu sí: dinero, mensajes, publicaciones e infraestructura, con la operación exacta delante. Solo se puede decidir en línea; los relevos no heredan permisos.</p>
       </div>
+      <div id="autorizaciones-lista"></div>
     </div>
 
     <div class="mas-panel" id="mas-historial">
       <div class="card3d surface3d morado">
         <h2 tabindex="-1">Historial</h2>
-        <p>Misiones terminadas, resultados, evidencias y veredictos están en el historial del Command Center dentro de Muse.</p>
-        <a class="big-btn pressable" href="https://muse.ai" target="_blank" rel="noopener"><span class="shine" aria-hidden="true"></span>Abrir historial en Muse</a>
+        <p>Misiones terminadas con su resultado, evidencia y veredicto.</p>
       </div>
+      <div id="historial-lista"></div>
+    </div>
+
+    <div class="mas-panel" id="mas-espejo">
       <div class="card3d surface3d">
-        <h2>Hitos en este teléfono<span class="local-tag">Solo este teléfono</span></h2>
-        <ul class="feed" id="history-local"></ul>
+        <h2 tabindex="-1">Espejo en vivo</h2>
+        <p id="espejo-estado-texto">El espejo aún no está encendido. Cuando se despliegue, pega aquí su dirección y entra con tu usuario.</p>
+        <label class="campo" for="cfg-url">Dirección del espejo (URL)</label>
+        <input type="url" id="cfg-url" placeholder="https://command-center-espejo.maximo-puente.workers.dev" autocomplete="off">
+        <label class="campo" for="cfg-usuario">Usuario</label>
+        <input type="text" id="cfg-usuario" placeholder="ernesto" autocomplete="username">
+        <label class="campo" for="cfg-contrasena">Contraseña</label>
+        <input type="password" id="cfg-contrasena" placeholder="Tu contraseña del espejo" autocomplete="current-password">
+        <button class="big-btn pressable" id="btn-conectar" type="button">Guardar y conectar</button>
+        <button class="ghost pressable" id="btn-desconectar" type="button">Desconectar</button>
+        <p class="small" id="cfg-status" role="status"></p>
       </div>
     </div>
 
@@ -367,19 +391,10 @@
       <div class="card3d surface3d">
         <h2 tabindex="-1">En iPhone (Safari)</h2>
         <ol class="steps-num">
-          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Abre esta página en <b>Safari</b>.</span></li>
-          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Toca <b>Compartir</b> (cuadrado con flecha hacia arriba).</span></li>
-          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Elige <b>«Añadir a pantalla de inicio»</b>.</span></li>
-          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Confirma con <b>Añadir</b>. El icono de Command Center queda en tu pantalla.</span></li>
-        </ol>
-        <p class="small">Si no ves «Añadir a pantalla de inicio», asegúrate de estar en Safari (no dentro de otra app) y desliza la lista de opciones hacia abajo.</p>
-      </div>
-      <div class="card3d surface3d">
-        <h2>En Android (Chrome)</h2>
-        <ol class="steps-num">
-          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg><span>Abre esta página en <b>Chrome</b>.</span></li>
-          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">2</span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg><span>Toca <b>Instalar la app</b> cuando aparezca el aviso, o el menú <b>⋮ → Instalar aplicación</b>.</span></li>
-          <li><span class="num" style="background:linear-gradient(160deg,#4ADE80,#15803D)">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Confirma. Command Center queda como una app más.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">1</span><span>Abre esta página en <b>Safari</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">2</span><span>Toca <b>Compartir</b> (cuadrado con flecha hacia arriba).</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">3</span><span>Elige <b>«Añadir a pantalla de inicio»</b>.</span></li>
+          <li><span class="num" style="background:linear-gradient(160deg,#60A5FA,#1D4ED8)">4</span><span>Confirma con <b>Añadir</b>. El icono de Command Center queda en tu pantalla.</span></li>
         </ol>
       </div>
       <div class="card3d surface3d verde">
@@ -394,16 +409,14 @@
     <div class="mas-panel" id="mas-privacidad">
       <div class="card3d surface3d verde">
         <h2 tabindex="-1">Privacidad</h2>
-        <p>Esta app no guarda contraseñas ni datos de tu negocio. Tu sesión y tus datos viven en la app de Muse.</p>
-        <p>Lo único guardado en este teléfono:</p>
+        <p>Tus misiones, mensajes y fotos del chat viven en tu espejo con tu sesión. Nada de QvaPay ni de tu negocio pasa por esta app.</p>
+        <p>En este teléfono se guarda:</p>
         <ul class="privacy-list">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu borrador de misión.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu lista de arranque.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Un registro local de hitos: primera apertura, borrador copiado, instalación y arranque completo.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>La fecha de tu última apertura.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu preferencia de animaciones.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>La dirección de tu espejo y tu sesión (nunca tu contraseña).</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Mensajes y fotos en espera cuando no hay conexión, hasta que se envían.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Tu lista de arranque y tu preferencia de animaciones.</li>
         </ul>
-        <p>Nada de esto sale de este teléfono.</p>
+        <p>Las fotos se comprimen en tu teléfono y viajan sin datos de ubicación (sin EXIF/GPS).</p>
       </div>
     </div>
 
@@ -414,21 +427,107 @@
   </section>
 </main>
 
+<!-- Compositor (chat general y de misión) -->
+<div class="composer hidden" id="composer">
+  <div class="bandeja hidden" id="bandeja"></div>
+  <div class="fila">
+    <button class="btn-adjuntar pressable" id="btn-adjuntar" type="button" aria-label="Adjuntar foto">+</button>
+    <textarea id="composer-texto" placeholder="Escribe a Máximo…" aria-label="Mensaje para Máximo" rows="1"></textarea>
+    <button class="btn-enviar pressable" id="btn-enviar" type="button" aria-label="Enviar mensaje" disabled>↑</button>
+  </div>
+  <p class="ayuda hidden" id="composer-ayuda">Las fotos se comprimen en tu teléfono antes de enviarse.</p>
+  <p class="small" id="composer-status" role="status"></p>
+</div>
+<input type="file" id="input-camara" accept="image/*" capture="environment" class="hidden" aria-hidden="true">
+<input type="file" id="input-galeria" accept="image/*" multiple class="hidden" aria-hidden="true">
+
 <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+<!-- Hoja adjuntar -->
+<div class="sheet" id="sheet-adjuntar" role="dialog" aria-modal="true" aria-label="Adjuntar foto" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <button class="opcion-fila" id="op-camara" type="button">📷 Tomar foto</button>
+    <button class="opcion-fila" id="op-galeria" type="button">🖼 Elegir de la galería</button>
+    <button class="opcion-fila" id="op-cancelar-adjuntar" type="button">Cancelar</button>
+  </div>
+</div>
+
+<!-- Hoja nueva misión -->
+<div class="sheet" id="sheet-nueva-mision" role="dialog" aria-modal="true" aria-label="Nueva misión" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2>Nueva misión</h2><button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar">✕</button></div>
+    <label class="campo" for="nm-texto">¿Qué quieres que haga la fábrica?</label>
+    <textarea id="nm-texto" placeholder="Ej.: Prepárame el resumen de la semana con evidencia…" style="min-height:120px"></textarea>
+    <label class="campo" for="nm-titulo">Título (opcional)</label>
+    <input type="text" id="nm-titulo" placeholder="Si va vacío, se usa la primera línea">
+    <label class="campo" for="nm-tipo">Tipo de misión</label>
+    <select id="nm-tipo">
+      <option value="lo_decide_maximo" selected>Lo decide Máximo</option>
+      <option value="sencilla">Sencilla</option>
+      <option value="media">Media</option>
+      <option value="compleja">Compleja</option>
+    </select>
+    <div class="bandeja hidden" id="nm-bandeja"></div>
+    <button class="ghost pressable" id="nm-adjuntar" type="button">+ Adjuntar fotos</button>
+    <button class="big-btn naranja pressable" id="nm-enviar" type="button" disabled>Enviar misión</button>
+    <p class="small" id="nm-status" role="status"></p>
+  </div>
+</div>
+
+<!-- Hoja confirmación -->
+<div class="sheet" id="sheet-confirmar" role="dialog" aria-modal="true" aria-label="Confirmar envío" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2>¿Enviar esta misión?</h2><button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar">✕</button></div>
+    <div class="resumen-mision" id="confirmar-resumen"></div>
+    <div class="bandeja hidden" id="confirmar-bandeja"></div>
+    <p>Máximo la revisará en ~3 min y te responderá en el hilo de la misión.</p>
+    <button class="big-btn naranja pressable" id="btn-enviar-ahora" type="button">Enviar ahora</button>
+    <button class="ghost pressable" id="btn-seguir-editando" type="button">Seguir editando</button>
+    <p class="small" id="confirmar-status" role="status"></p>
+  </div>
+</div>
+
+<!-- Hoja detalle de agente -->
 <div class="sheet" id="agent-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" aria-hidden="true">
   <div class="sheet-inner">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="sheet-head">
-      <span class="ava" id="sheet-ava" aria-hidden="true"></span>
+      <span class="ava" id="sheet-ava" aria-hidden="true" style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff"></span>
       <h2 id="sheet-name" tabindex="-1">Puesto</h2>
-      <button class="sheet-close pressable" id="sheet-close" type="button" aria-label="Cerrar detalle">✕</button>
+      <button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar detalle">✕</button>
     </div>
-    <h3>Qué hace</h3>
-    <p id="sheet-role"></p>
-    <h3>Lo revisa</h3>
-    <p id="sheet-review"></p>
-    <a class="ghost pressable" id="sheet-live" href="https://muse.ai" target="_blank" rel="noopener">Ver en vivo en Muse</a>
+    <h3>Qué hace</h3><p id="sheet-role"></p>
+    <h3>Lo revisa</h3><p id="sheet-review"></p>
+    <h3>Estado</h3><p id="sheet-estado"></p>
   </div>
+</div>
+
+<!-- Hoja confirmación autorización -->
+<div class="sheet" id="sheet-autorizacion" role="dialog" aria-modal="true" aria-label="Confirmar decisión" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="aut-confirmar-titulo">Confirmar</h2><button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar">✕</button></div>
+    <div class="resumen-mision" id="aut-confirmar-resumen"></div>
+    <button class="big-btn pressable" id="btn-aut-confirmar" type="button">Confirmar</button>
+    <button class="ghost pressable" data-cerrar-hoja type="button">Cancelar</button>
+    <p class="small" id="aut-confirmar-status" role="status"></p>
+  </div>
+</div>
+
+<!-- Visor de foto -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Visor de foto">
+  <div class="barra">
+    <button id="visor-cerrar" type="button" aria-label="Cerrar visor">✕</button>
+    <span class="contador" id="visor-contador">1 de 1</span>
+    <button id="visor-anterior" type="button" aria-label="Foto anterior">‹</button>
+    <button id="visor-siguiente" type="button" aria-label="Foto siguiente">›</button>
+    <a class="descargar" id="visor-descargar" href="#" download="foto.jpg" style="margin-left:auto">Descargar</a>
+  </div>
+  <div class="zona" id="visor-zona"><img id="visor-img" alt="Foto adjunta"></div>
+  <div class="pie" id="visor-pie"></div>
 </div>
 
 <nav id="tabbar" aria-label="Secciones">
@@ -441,363 +540,866 @@
     <button data-go="mas" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
   </div>
 </nav>
-
 <script>
 (function(){
   "use strict";
-  var LS = { draft:"musecc_draft", checks:"musecc_checks", feed:"musecc_feed", last:"musecc_last", reduce:"musecc_reduce" };
+  /* Dirección del espejo. Vacía = espejo apagado (carcasa honesta).
+     Al desplegar, Ernesto la pega en Más → Espejo en vivo (queda en este teléfono). */
+  var ESPEJO_API_URL = "";
+
+  var LS = { url:"espejo_url", token:"espejo_token", cola:"espejo_cola", checks:"musecc_checks",
+             feed:"musecc_feed", last:"musecc_last", reduce:"musecc_reduce", conectado:"espejo_conectado_una_vez" };
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
   var screens = { chat:"scr-chat", misiones:"scr-misiones", equipo:"scr-equipo", actividad:"scr-actividad", mas:"scr-mas" };
   var navColors = { chat:"rgba(59,130,246,.18)", misiones:"rgba(249,115,22,.18)", equipo:"rgba(34,197,94,.18)", actividad:"rgba(250,204,21,.18)", mas:"rgba(168,85,247,.18)" };
   var navOrder = ["chat","misiones","equipo","actividad","mas"];
   var pillEl = document.getElementById("nav-pill");
   var header = document.getElementById("app-header");
   var current = "chat";
-  var scrollPos = {};
-  var seenTabs = {};
+  var scrollPos = {}, seenTabs = {};
 
-  function measureHeader(){
-    document.documentElement.style.setProperty("--hh", header.offsetHeight + "px");
-  }
-  var pillTimer = null;
+  function measureHeader(){ document.documentElement.style.setProperty("--hh", header.offsetHeight + "px"); }
   function movePill(name){
-    var idx = navOrder.indexOf(name);
-    if (idx < 0) return;
-    var inner = pillEl.parentElement;
-    var w = inner.clientWidth / navOrder.length;
-    pillEl.classList.add("moving");
-    void pillEl.offsetWidth;
+    var idx = navOrder.indexOf(name); if (idx < 0) return;
+    var w = pillEl.parentElement.clientWidth / navOrder.length;
     pillEl.style.width = (w - 12) + "px";
     pillEl.style.transform = "translateX(" + (idx * w + 6) + "px)";
     pillEl.style.background = navColors[name];
-    if (pillTimer) clearTimeout(pillTimer);
-    pillTimer = setTimeout(function(){ pillEl.classList.remove("moving"); }, 260);
   }
-  pillEl.addEventListener("transitionend", function(e){
-    if (e.propertyName === "transform") pillEl.classList.remove("moving");
-  });
+  function composerVisible(){
+    var enChat = current === "chat";
+    var enHilo = current === "misiones" && !document.getElementById("mision-hilo-vista").classList.contains("hidden");
+    document.getElementById("composer").classList.toggle("hidden", !(enChat || enHilo));
+  }
   function go(name){
     scrollPos[current] = window.scrollY;
     current = name;
     document.body.setAttribute("data-tab", name);
-    Object.keys(screens).forEach(function(k){
-      document.getElementById(screens[k]).classList.toggle("active", k===name);
-    });
-    document.querySelectorAll("#tabbar button").forEach(function(b){
-      b.classList.toggle("sel", b.getAttribute("data-go")===name);
-    });
-    movePill(name);
+    Object.keys(screens).forEach(function(k){ document.getElementById(screens[k]).classList.toggle("active", k===name); });
+    document.querySelectorAll("#tabbar button").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-go")===name); });
+    movePill(name); composerVisible();
     var y = seenTabs[name] ? (scrollPos[name] || 0) : 0;
     seenTabs[name] = true;
     requestAnimationFrame(function(){ window.scrollTo(0, y); measureHeader(); });
   }
-  window.addEventListener("scroll", function(){
-    scrollPos[current] = window.scrollY;
-    var sc = window.scrollY > 24;
-    if (header.classList.contains("scrolled") !== sc){
-      header.classList.toggle("scrolled", sc);
-      measureHeader();
+  window.addEventListener("scroll", function(){ scrollPos[current] = window.scrollY; }, { passive:true });
+  document.querySelectorAll("[data-go]").forEach(function(el){ el.addEventListener("click", function(){ go(el.getAttribute("data-go")); }); });
+  window.addEventListener("resize", function(){ movePill(current); measureHeader(); });
+  window.addEventListener("load", function(){ movePill(current); measureHeader(); });
+
+  /* ---------- estado del espejo ---------- */
+  function apiUrl(){ return (lsGet(LS.url) || ESPEJO_API_URL || "").replace(/\/$/, ""); }
+  var token = lsGet(LS.token) || "";
+  var modo = "apagado"; // apagado | sin_sesion | conectado | error
+  var datos = null;     // último /api/estado
+  var hiloMisionId = null;
+  var hiloMisionDatos = null;
+  var misionesNuevas = {}; // id -> true (insignia «Nueva» hasta abrir)
+
+  function apiFetch(ruta, opciones){
+    opciones = opciones || {};
+    var cab = { "content-type":"application/json" };
+    if (token) cab["authorization"] = "Bearer " + token;
+    return fetch(apiUrl() + ruta, { method: opciones.method || "GET", headers: cab,
+      body: opciones.body ? JSON.stringify(opciones.body) : undefined })
+      .then(function(r){
+        if (r.status === 401){ token = ""; lsDel(LS.token); modo = apiUrl() ? "sin_sesion" : "apagado"; aplicarModo(); throw new Error("Sesión caducada. Entra de nuevo en Más → Espejo en vivo."); }
+        return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
+      });
+  }
+
+  /* ---------- utilidades ---------- */
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function hora(iso){ if (!iso) return ""; var d = new Date(iso); return d.toLocaleTimeString("es", {hour:"2-digit", minute:"2-digit"}); }
+  function hace(iso){
+    if (!iso) return "—";
+    var s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return "hace " + s + " s";
+    var m = Math.floor(s / 60); if (m < 60) return "hace " + m + " min";
+    var h = Math.floor(m / 60); if (h < 24) return "hace " + h + " h";
+    return "hace " + Math.floor(h / 24) + " días";
+  }
+  function uuid(){
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+      var r = Math.random()*16|0, v = c === "x" ? r : (r&0x3|0x8); return v.toString(16); });
+  }
+  var ESTADOS_MISION = { en_cola:"En cola", en_curso:"En curso", en_revision:"En revisión", terminada:"Terminada", pausada:"Pausada" };
+  var ESTADOS_TAREA = { pendiente:"Pendiente", en_curso:"En curso", en_revision:"En revisión", hecha:"Hecha", relevada:"Relevada" };
+
+  /* ---------- presencia honesta ---------- */
+  function renderPresencia(){
+    var el = document.getElementById("presencia"), txt = document.getElementById("presencia-texto");
+    el.className = "presencia";
+    if (modo === "apagado"){ txt.textContent = "Espejo aún no encendido"; return; }
+    if (modo === "sin_sesion"){ txt.textContent = "Entra en Más → Espejo en vivo para ver tu fábrica"; return; }
+    if (modo === "error"){ el.className = "presencia tarde"; txt.textContent = "No se pudo conectar con el espejo · Reintentando…"; return; }
+    var hb = datos && datos.heartbeat;
+    if (!hb || !hb.ultima_revision){ el.className = "presencia tarde"; txt.textContent = "Sin heartbeat del motor todavía"; return; }
+    var ocupado = (datos.agentes || []).find(function(a){ return a.estado === "ocupado" && a.tarea_actual; });
+    if (hb.atrasado){
+      el.className = "presencia tarde";
+      txt.textContent = "Motor retrasado — última revisión " + hace(hb.ultima_revision);
+    } else if (ocupado){
+      el.className = "presencia ok";
+      txt.textContent = ocupado.nombre + " trabajando en " + ocupado.tarea_actual + " · " + hace(ocupado.actualizado_en);
+    } else {
+      el.className = "presencia ok";
+      var prox = Math.max(0, Math.round((new Date(hb.proxima_estimada).getTime() - Date.now()) / 60000));
+      txt.textContent = "Máximo revisó " + hace(hb.ultima_revision) + " · Próxima revisión en ~" + prox + " min";
     }
+  }
+
+  function aplicarModo(){
+    var apagado = modo !== "conectado";
+    document.getElementById("banner-espejo-apagado").classList.toggle("hidden", modo === "conectado");
+    document.getElementById("btn-nueva-mision").disabled = apagado;
+    document.getElementById("nueva-mision-aviso").classList.toggle("hidden", !apagado);
+    document.getElementById("composer-texto").disabled = false; // sin conexión se puede escribir (cola local)
+    renderPresencia(); renderTodo();
+  }
+
+  /* ---------- sondeo 10 s ---------- */
+  var sondeoTimer = null;
+  function cargarEstado(){
+    if (!apiUrl()){ modo = "apagado"; aplicarModo(); return Promise.resolve(); }
+    if (!token){ modo = "sin_sesion"; aplicarModo(); return Promise.resolve(); }
+    return apiFetch("/api/estado").then(function(j){
+      var primeraVez = modo !== "conectado" && !lsGet(LS.conectado);
+      datos = j; modo = "conectado";
+      if (primeraVez){ lsSet(LS.conectado, "1"); document.getElementById("banner-espejo-conectado").classList.remove("hidden");
+        setTimeout(function(){ document.getElementById("banner-espejo-conectado").classList.add("hidden"); }, 6000); }
+      aplicarModo();
+      if (hiloMisionId) return cargarHiloMision(hiloMisionId, true);
+    }).catch(function(e){
+      if (modo === "conectado" && !navigator.onLine) return; // sin red: conserva datos, el banner avisa
+      modo = token ? "error" : (apiUrl() ? "sin_sesion" : "apagado");
+      aplicarModo();
+    });
+  }
+  function arrancarSondeo(){
+    if (sondeoTimer) clearInterval(sondeoTimer);
+    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, 10000);
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) cargarEstado(); });
+  document.getElementById("btn-refrescar").addEventListener("click", cargarEstado);
+  setInterval(renderPresencia, 30000);
+
+  /* ---------- conexión / red ---------- */
+  var pill = document.getElementById("net-pill");
+  function net(){
+    var on = navigator.onLine;
+    pill.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>' + (on ? "En línea" : "Sin conexión");
+    pill.className = "pill " + (on ? "on" : "off");
+    document.getElementById("banner-sin-conexion").classList.toggle("hidden", on);
+    if (on){ vaciarCola(); cargarEstado(); }
+    renderAutorizaciones();
+  }
+  window.addEventListener("online", net);
+  window.addEventListener("offline", net);
+
+  /* ---------- cola local sin conexión ---------- */
+  function leerCola(){ try { return JSON.parse(lsGet(LS.cola) || "[]"); } catch(e){ return []; } }
+  function guardarCola(c){ lsSet(LS.cola, JSON.stringify(c)); }
+  function encolar(item){ var c = leerCola(); c.push(item); guardarCola(c); }
+
+  /* ---------- fotos: compresión en el cliente ---------- */
+  var MAX_FOTOS = 5;
+  function cargarBitmap(file){
+    if (window.createImageBitmap){
+      return createImageBitmap(file, { imageOrientation:"from-image" }).catch(function(){ return createImageBitmap(file); });
+    }
+    return new Promise(function(res, rej){
+      var img = new Image(); var u = URL.createObjectURL(file);
+      img.onload = function(){ res(img); }; img.onerror = rej; img.src = u;
+    });
+  }
+  function canvasABlob(canvas, calidad){
+    return new Promise(function(res){ canvas.toBlob(res, "image/jpeg", calidad); });
+  }
+  function redimensionar(bitmap, ladoMayor, calidad){
+    var w = bitmap.width, h = bitmap.height;
+    var escala = Math.min(1, ladoMayor / Math.max(w, h));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w * escala)); canvas.height = Math.max(1, Math.round(h * escala));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvasABlob(canvas, calidad).then(function(blob){ return { blob:blob, ancho:canvas.width, alto:canvas.height }; });
+  }
+  function prepararFoto(file){
+    if (!/^image\//.test(file.type) && !/\.(heic|heif)$/i.test(file.name || "")){
+      return Promise.reject(new Error("Ese archivo no es una foto. Elige una imagen JPG, PNG o HEIC."));
+    }
+    if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error("La foto es demasiado grande (máx. 25 MB)."));
+    return cargarBitmap(file).then(function(bitmap){
+      return redimensionar(bitmap, 1600, 0.82).then(function(r){
+        var listo = r.blob.size <= 1.5 * 1024 * 1024 ? Promise.resolve(r) : redimensionar(bitmap, 1280, 0.75);
+        return listo.then(function(final){
+          return redimensionar(bitmap, 320, 0.7).then(function(mini){
+            return { client_uuid: uuid(), blob: final.blob, miniatura: mini.blob, ancho: final.ancho, alto: final.alto,
+                     preview: URL.createObjectURL(final.blob), estado:"lista", progreso:0, foto_id:null };
+          });
+        });
+      });
+    }).catch(function(){ throw new Error("No pudimos preparar esta foto. Prueba con otra."); });
+  }
+  function subirFoto(foto, alProgreso){
+    return new Promise(function(res, rej){
+      var fd = new FormData();
+      fd.append("archivo", foto.blob, "foto.jpg");
+      if (foto.miniatura) fd.append("miniatura", foto.miniatura, "mini.jpg");
+      fd.append("client_uuid", foto.client_uuid);
+      fd.append("ancho", String(foto.ancho || "")); fd.append("alto", String(foto.alto || ""));
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", apiUrl() + "/api/fotos");
+      if (token) xhr.setRequestHeader("authorization", "Bearer " + token);
+      xhr.upload.onprogress = function(e){ if (e.lengthComputable && alProgreso) alProgreso(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = function(){
+        var j = {}; try { j = JSON.parse(xhr.responseText); } catch(e){}
+        if (xhr.status >= 200 && xhr.status < 300) res(j); else rej(new Error(j.error || "No se pudo enviar la foto"));
+      };
+      xhr.onerror = function(){ rej(new Error("No se pudo enviar la foto")); };
+      xhr.send(fd);
+    });
+  }
+  function blobADataUrl(blob){
+    return new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(blob); });
+  }
+  function dataUrlABlob(u){
+    return fetch(u).then(function(r){ return r.blob(); });
+  }
+
+  /* Bandejas previas (compositor y nueva misión) */
+  var fotosComposer = [], fotosMision = [], destinoFotos = "composer";
+  function renderBandeja(contenedorId, fotos){
+    var c = document.getElementById(contenedorId);
+    if (!fotos.length){ c.classList.add("hidden"); c.innerHTML = ""; return; }
+    c.classList.remove("hidden");
+    c.innerHTML = fotos.map(function(f, i){
+      var chip = "";
+      if (f.estado === "subiendo") chip = '<span class="chip-subida">Subiendo… ' + f.progreso + '%</span>';
+      else if (f.estado === "error") chip = '<span class="chip-subida error">No se pudo enviar la foto</span>';
+      else if (f.estado === "espera") chip = '<span class="chip-subida">En espera de conexión</span>';
+      return '<span class="mini"><img src="' + f.preview + '" alt="Foto adjunta ' + (i+1) + ' de ' + fotos.length + '">' + chip +
+        '<button class="quitar" type="button" data-quitar="' + i + '" aria-label="Quitar foto ' + (i+1) + '">✕</button></span>';
+    }).join("") + '<span class="contador">' + fotos.length + '/' + MAX_FOTOS + '</span>' +
+      fotos.map(function(f, i){ return f.estado === "error" ? '<span class="foto-error">Foto ' + (i+1) + ': no se pudo enviar.<button type="button" data-reintentar="' + i + '">Reintentar</button><button type="button" data-quitar="' + i + '">Quitar</button></span>' : ""; }).join("");
+    c.querySelectorAll("[data-quitar]").forEach(function(b){ b.addEventListener("click", function(){
+      fotos.splice(parseInt(b.getAttribute("data-quitar"), 10), 1); refrescarBandejas(); actualizarEnviar(); }); });
+    c.querySelectorAll("[data-reintentar]").forEach(function(b){ b.addEventListener("click", function(){
+      var f = fotos[parseInt(b.getAttribute("data-reintentar"), 10)]; f.estado = "lista"; refrescarBandejas(); actualizarEnviar(); }); });
+  }
+  function refrescarBandejas(){
+    renderBandeja("bandeja", fotosComposer);
+    renderBandeja("nm-bandeja", fotosMision);
+    document.getElementById("composer-ayuda").classList.toggle("hidden", !fotosComposer.length);
+  }
+  function anadirFotos(files, fotos, estadoEl){
+    var promesas = [];
+    for (var i = 0; i < files.length; i++){
+      if (fotos.length + promesas.length >= MAX_FOTOS){ if (estadoEl) estadoEl.textContent = "Máximo 5 fotos por mensaje"; break; }
+      promesas.push(prepararFoto(files[i]).then(function(f){ fotos.push(f); })
+        .catch(function(e){ if (estadoEl) estadoEl.textContent = e.message; }));
+    }
+    return Promise.all(promesas).then(function(){ refrescarBandejas(); actualizarEnviar(); });
+  }
+
+  /* Hojas */
+  var backdrop = document.getElementById("sheet-backdrop");
+  function abrirHoja(id){
+    cerrarHojas();
+    document.getElementById(id).classList.add("open");
+    document.getElementById(id).setAttribute("aria-hidden", "false");
+    backdrop.classList.add("open"); document.body.classList.add("sheet-open");
+  }
+  function cerrarHojas(){
+    document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("open"); s.setAttribute("aria-hidden", "true"); });
+    backdrop.classList.remove("open"); document.body.classList.remove("sheet-open");
+  }
+  backdrop.addEventListener("click", cerrarHojas);
+  document.querySelectorAll("[data-cerrar-hoja]").forEach(function(b){ b.addEventListener("click", cerrarHojas); });
+
+  document.getElementById("btn-adjuntar").addEventListener("click", function(){ destinoFotos = "composer"; abrirHoja("sheet-adjuntar"); });
+  document.getElementById("nm-adjuntar").addEventListener("click", function(){ destinoFotos = "mision"; abrirHoja("sheet-adjuntar"); });
+  document.getElementById("op-camara").addEventListener("click", function(){ cerrarHojas(); document.getElementById("input-camara").click(); });
+  document.getElementById("op-galeria").addEventListener("click", function(){ cerrarHojas(); document.getElementById("input-galeria").click(); });
+  document.getElementById("op-cancelar-adjuntar").addEventListener("click", cerrarHojas);
+  function alElegirFotos(input){
+    var fotos = destinoFotos === "mision" ? fotosMision : fotosComposer;
+    var estadoEl = document.getElementById(destinoFotos === "mision" ? "nm-status" : "composer-status");
+    anadirFotos(input.files, fotos, estadoEl).then(function(){ input.value = ""; });
+  }
+  document.getElementById("input-camara").addEventListener("change", function(){ alElegirFotos(this); });
+  document.getElementById("input-galeria").addEventListener("change", function(){ alElegirFotos(this); });
+
+  /* ---------- envío de mensajes y misiones ---------- */
+  function actualizarEnviar(){
+    var texto = document.getElementById("composer-texto").value.trim();
+    document.getElementById("btn-enviar").disabled = !(texto || fotosComposer.length);
+    var nmTexto = document.getElementById("nm-texto").value.trim();
+    document.getElementById("nm-enviar").disabled = !(nmTexto || fotosMision.length);
+  }
+  document.getElementById("composer-texto").addEventListener("input", actualizarEnviar);
+  document.getElementById("nm-texto").addEventListener("input", actualizarEnviar);
+
+  function subirFotos(fotos, alCambiar){
+    var cadena = Promise.resolve([]);
+    fotos.forEach(function(f){
+      cadena = cadena.then(function(ids){
+        if (f.foto_id){ ids.push(f.foto_id); return ids; }
+        f.estado = "subiendo"; f.progreso = 0; if (alCambiar) alCambiar();
+        return subirFoto(f, function(p){ f.progreso = p; if (alCambiar) alCambiar(); })
+          .then(function(r){ f.estado = "enviada"; f.foto_id = r.foto_id; ids.push(r.foto_id); if (alCambiar) alCambiar(); return ids; })
+          .catch(function(e){ f.estado = "error"; if (alCambiar) alCambiar(); throw e; });
+      });
+    });
+    return cadena;
+  }
+  function encolarIntencion(tipo, payload, fotos){
+    var item = { client_uuid: uuid(), tipo: tipo, payload: payload, fotos: [], creado_en: new Date().toISOString() };
+    var promesas = (fotos || []).map(function(f){
+      return Promise.all([blobADataUrl(f.blob), f.miniatura ? blobADataUrl(f.miniatura) : Promise.resolve(null)])
+        .then(function(r){ item.fotos.push({ client_uuid: f.client_uuid, datos: r[0], miniatura: r[1], ancho: f.ancho, alto: f.alto }); });
+    });
+    return Promise.all(promesas).then(function(){ encolar(item); return item; });
+  }
+  var vaciando = false;
+  function vaciarCola(){
+    if (vaciando || modo !== "conectado" || !navigator.onLine) return;
+    var cola = leerCola(); if (!cola.length) return;
+    vaciando = true;
+    var item = cola[0];
+    var fotos = item.fotos.map(function(f){
+      return dataUrlABlob(f.datos).then(function(b){
+        return (f.miniatura ? dataUrlABlob(f.miniatura) : Promise.resolve(null)).then(function(m){
+          return { client_uuid: f.client_uuid, blob: b, miniatura: m, ancho: f.ancho, alto: f.alto, estado:"lista", progreso:0, foto_id:null, preview:"" };
+        });
+      });
+    });
+    Promise.all(fotos).then(function(fs){ return subirFotos(fs, null); })
+      .then(function(ids){
+        var payload = Object.assign({}, item.payload, { foto_ids: ids });
+        return apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: item.client_uuid, tipo: item.tipo, payload: payload } });
+      })
+      .then(function(){
+        guardarCola(leerCola().filter(function(x){ return x.client_uuid !== item.client_uuid; }));
+        vaciando = false; vaciarCola(); cargarEstado();
+      })
+      .catch(function(){ vaciando = false; });
+  }
+
+  document.getElementById("btn-enviar").addEventListener("click", function(){
+    var textoEl = document.getElementById("composer-texto");
+    var texto = textoEl.value.trim();
+    var estadoEl = document.getElementById("composer-status");
+    var misionId = (current === "misiones" && hiloMisionId) ? hiloMisionId : null;
+    var fotos = fotosComposer.slice();
+    if (modo !== "conectado"){
+      estadoEl.textContent = modo === "apagado" ? "El espejo aún no está encendido: el mensaje quedó guardado en tu teléfono." : "Sin sesión: el mensaje quedó guardado en tu teléfono.";
+      encolarIntencion("mensaje", { mision_id: misionId, texto: texto }, fotos).then(function(){
+        textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar(); renderTodo();
+      });
+      return;
+    }
+    estadoEl.textContent = "Enviando…";
+    subirFotos(fotos, refrescarBandejas).then(function(ids){
+      return apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"mensaje",
+        payload:{ mision_id: misionId, texto: texto, foto_ids: ids } } });
+    }).then(function(){
+      textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar();
+      estadoEl.textContent = ""; cargarEstado();
+    }).catch(function(e){
+      if (!navigator.onLine){
+        fotos.forEach(function(f){ if (f.estado !== "enviada") f.estado = "espera"; });
+        refrescarBandejas();
+        encolarIntencion("mensaje", { mision_id: misionId, texto: texto }, fotos.filter(function(f){ return !f.foto_id; })).then(function(){
+          textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar();
+          estadoEl.textContent = "Guardado en tu teléfono · Se enviará al volver la conexión"; renderTodo();
+        });
+      } else estadoEl.textContent = e.message;
+    });
+  });
+
+  /* Nueva misión */
+  function abrirNuevaMision(){
+    if (modo !== "conectado"){
+      go("misiones");
+      document.getElementById("nueva-mision-aviso").classList.remove("hidden");
+      return;
+    }
+    abrirHoja("sheet-nueva-mision");
+  }
+  document.getElementById("btn-nueva-mision").addEventListener("click", abrirNuevaMision);
+  document.getElementById("tile-nueva-mision").addEventListener("click", abrirNuevaMision);
+  document.getElementById("nm-enviar").addEventListener("click", function(){
+    var texto = document.getElementById("nm-texto").value.trim();
+    var titulo = document.getElementById("nm-titulo").value.trim();
+    var tipo = document.getElementById("nm-tipo").value;
+    var tipoTxt = document.getElementById("nm-tipo").selectedOptions[0].textContent;
+    document.getElementById("confirmar-resumen").textContent =
+      (titulo ? titulo + "\n\n" : "") + texto + "\n\nTipo: " + tipoTxt + (fotosMision.length ? "\nFotos: " + fotosMision.length : "");
+    renderBandeja("confirmar-bandeja", fotosMision);
+    abrirHoja("sheet-confirmar");
+  });
+  document.getElementById("btn-seguir-editando").addEventListener("click", function(){ abrirHoja("sheet-nueva-mision"); });
+  document.getElementById("btn-enviar-ahora").addEventListener("click", function(){
+    var estadoEl = document.getElementById("confirmar-status");
+    var payload = { titulo: document.getElementById("nm-titulo").value.trim(),
+                    texto: document.getElementById("nm-texto").value.trim(),
+                    tipo_mision: document.getElementById("nm-tipo").value };
+    var fotos = fotosMision.slice();
+    estadoEl.textContent = "Enviando misión…";
+    subirFotos(fotos, function(){ renderBandeja("confirmar-bandeja", fotosMision); }).then(function(ids){
+      return apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"crear_mision",
+        payload: Object.assign({}, payload, { foto_ids: ids }) } });
+    }).then(function(r){
+      cerrarHojas();
+      document.getElementById("nm-texto").value = ""; document.getElementById("nm-titulo").value = "";
+      fotosMision = []; refrescarBandejas(); actualizarEnviar(); estadoEl.textContent = "";
+      if (r.ref && r.ref.mision_id) misionesNuevas[r.ref.mision_id] = true;
+      go("misiones");
+      cargarEstado().then(function(){
+        if (r.ref && r.ref.mision_id) abrirHiloMision(r.ref.mision_id, true);
+      });
+    }).catch(function(e){
+      if (!navigator.onLine){
+        encolarIntencion("crear_mision", payload, fotos.filter(function(f){ return !f.foto_id; })).then(function(){
+          cerrarHojas(); fotosMision = []; refrescarBandejas();
+          estadoEl.textContent = "";
+          go("misiones"); renderTodo();
+        });
+      } else estadoEl.textContent = "No se pudo enviar la misión: " + e.message + " (tu texto sigue guardado en el formulario)";
+    });
+  });
+
+  /* ---------- render: mensajes ---------- */
+  function indicadorHTML(m){
+    if (m.autor !== "ernesto") return "";
+    if (m.estado_local === "guardado") return '<div class="indicador">Guardado en tu teléfono · Se enviará al volver la conexión</div>';
+    if (m.estado === "visto") return '<div class="indicador visto">✓✓ Visto por Máximo · ' + hora(m.visto_en || m.creado_en) + '</div>';
+    if (m.estado === "respondido") return '<div class="indicador visto">✓✓ ' + hora(m.creado_en) + '</div>';
+    return '<div class="indicador">✓ Enviado · En cola de revisión</div>';
+  }
+  function burbujaHTML(m){
+    var yo = m.autor === "ernesto";
+    var autor = yo ? "" : '<span class="autor">' + esc(m.agente || (m.autor === "maximo" ? "Máximo" : m.autor)) + '</span>';
+    var tipoTag = (m.tipo && m.tipo !== "texto") ? '<span class="tipo-tag">' + esc(m.tipo) + '</span>' : "";
+    var fotos = "";
+    if (m.adjuntos && m.adjuntos.length){
+      var cls = m.adjuntos.length === 1 ? "una" : "varias";
+      fotos = '<div class="foto-grid ' + cls + '">' + m.adjuntos.map(function(a, i){
+        var src = a.miniatura ? (apiUrl() + a.miniatura) : a.preview;
+        return '<button type="button" data-foto="' + esc(a.id || "") + '" data-indice="' + i + '" aria-label="Ver foto ' + (i+1) + ' de ' + m.adjuntos.length + '"><img src="' + esc(src) + '" alt="Foto adjunta ' + (i+1) + ' de ' + m.adjuntos.length + '" loading="lazy"></button>';
+      }).join("") + "</div>";
+    }
+    return '<div class="burbuja ' + (yo ? "yo" : "otro") + '">' + autor + tipoTag + fotos +
+      (m.texto ? '<div>' + esc(m.texto) + '</div>' : "") + "</div>" + indicadorHTML(m);
+  }
+  function mensajesEnCola(misionId){
+    return leerCola().filter(function(i){
+      if (i.tipo === "mensaje") return (i.payload.mision_id || null) === (misionId || null);
+      return false;
+    }).map(function(i){
+      return { autor:"ernesto", tipo:"texto", texto: i.payload.texto, estado:"en_cola", estado_local:"guardado",
+               creado_en: i.creado_en, adjuntos: i.fotos.map(function(f, n){ return { id:"cola-" + n, preview: f.datos }; }) };
+    });
+  }
+  function renderHilo(contenedorId, mensajes, pastillaId){
+    var c = document.getElementById(contenedorId);
+    var cercaDelFinal = (window.innerHeight + window.scrollY) > (document.body.scrollHeight - 240);
+    var antes = c.children.length;
+    c.innerHTML = mensajes.map(burbujaHTML).join("");
+    c.querySelectorAll("[data-foto]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var burbuja = b.closest(".burbuja");
+        var botones = Array.prototype.slice.call(burbuja.querySelectorAll("[data-foto]"));
+        abrirVisor(botones.map(function(x){
+          var img = x.querySelector("img");
+          return { id: x.getAttribute("data-foto"), mini: img.getAttribute("src") };
+        }), parseInt(b.getAttribute("data-indice"), 10), burbuja.textContent.trim());
+      });
+    });
+    var pastilla = document.getElementById(pastillaId);
+    if (mensajes.length > antes && !cercaDelFinal && antes > 0){
+      pastilla.textContent = (mensajes.length - antes) + " mensajes nuevos ↓";
+      pastilla.classList.remove("hidden");
+    } else if (cercaDelFinal){
+      pastilla.classList.add("hidden");
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  }
+  ["pastilla-nuevos-general","pastilla-nuevos-mision"].forEach(function(id){
+    document.getElementById(id).addEventListener("click", function(){
+      window.scrollTo(0, document.body.scrollHeight); this.classList.add("hidden");
+    });
+  });
+
+  /* ---------- render: misiones ---------- */
+  function renderMisiones(){
+    var c = document.getElementById("misiones-lista");
+    var enColaLocal = leerCola().filter(function(i){ return i.tipo === "crear_mision"; });
+    if (modo !== "conectado" || !datos){
+      c.innerHTML = '<div class="card3d surface3d naranja"><h2>Misiones</h2><p>Sin datos del espejo todavía. Cuando se encienda, aquí verás tus misiones reales con su progreso.</p></div>' +
+        enColaLocal.map(function(i){ return '<div class="card3d surface3d naranja"><h2>' + esc((i.payload.titulo || i.payload.texto || "Misión").split("\n")[0]) + '</h2><p>Guardada en tu teléfono · Se enviará al volver la conexión</p></div>'; }).join("");
+      return;
+    }
+    var html = enColaLocal.map(function(i){
+      return '<article class="mision-card surface3d"><h3>' + esc((i.payload.titulo || i.payload.texto || "Misión").split("\n")[0]) + '</h3><div class="meta"><span class="estado-tag en_cola">Guardada en tu teléfono</span></div></article>';
+    }).join("");
+    html += (datos.misiones || []).map(function(m){
+      var pct = m.progreso.total ? Math.round(m.progreso.hechas / m.progreso.total * 100) : 0;
+      return '<button class="mision-card surface3d pressable" type="button" data-mision="' + esc(m.id) + '">' +
+        '<h3>' + esc(m.titulo) + (m.space_id ? ' <span class="small">#' + esc(m.space_id) + '</span>' : "") + '</h3>' +
+        '<div class="meta"><span class="estado-tag ' + esc(m.estado) + '">' + esc(ESTADOS_MISION[m.estado] || m.estado) + '</span>' +
+        (misionesNuevas[m.id] ? '<span class="estado-tag nueva">Nueva</span>' : "") +
+        '<span>' + m.progreso.hechas + ' de ' + m.progreso.total + ' tareas</span><span>' + hace(m.actualizada_en) + '</span></div>' +
+        '<div class="progreso-track"><div class="progreso-fill" style="width:' + pct + '%"></div></div></button>';
+    }).join("");
+    c.innerHTML = html || '<div class="card3d surface3d naranja"><h2>Sin misiones todavía</h2><p>Envía la primera con «+ Nueva misión».</p></div>';
+    c.querySelectorAll("[data-mision]").forEach(function(b){
+      b.addEventListener("click", function(){ abrirHiloMision(b.getAttribute("data-mision"), false); });
+    });
+  }
+  function abrirHiloMision(id, recienEnviada){
+    hiloMisionId = id;
+    delete misionesNuevas[id];
+    document.getElementById("misiones-lista-vista").classList.add("hidden");
+    document.getElementById("mision-hilo-vista").classList.remove("hidden");
+    document.getElementById("banner-mision-enviada").classList.toggle("hidden", !recienEnviada);
+    composerVisible();
+    cargarHiloMision(id, false);
+  }
+  document.getElementById("btn-volver-misiones").addEventListener("click", function(){
+    hiloMisionId = null; hiloMisionDatos = null;
+    document.getElementById("mision-hilo-vista").classList.add("hidden");
+    document.getElementById("misiones-lista-vista").classList.remove("hidden");
+    composerVisible(); renderMisiones();
+  });
+  function cargarHiloMision(id, silencioso){
+    if (modo !== "conectado") return Promise.resolve();
+    return apiFetch("/api/misiones/" + encodeURIComponent(id)).then(function(j){
+      hiloMisionDatos = j;
+      document.getElementById("hilo-mision-titulo").textContent = j.mision.titulo + (j.mision.space_id ? " #" + j.mision.space_id : "");
+      document.getElementById("hilo-mision-meta").textContent =
+        (ESTADOS_MISION[j.mision.estado] || j.mision.estado) + " · " + j.mision.progreso.hechas + " de " + j.mision.progreso.total + " tareas" +
+        (j.mision.veredicto ? " · Veredicto: " + j.mision.veredicto : "");
+      document.getElementById("hilo-mision-tareas").innerHTML = j.tareas.length ? j.tareas.map(function(t){
+        return '<div class="tarea-fila"><div class="info"><b>' + esc(t.titulo) + '</b>' +
+          (t.space_id ? ' <span class="small">#' + esc(t.space_id) + '</span>' : "") +
+          '<div class="puesto">' + esc(t.puesto) + (t.relevo_motivo ? " · Relevo: " + esc(t.relevo_motivo) : "") + '</div>' +
+          (t.resultado ? '<div>' + esc(t.resultado) + '</div>' : "") +
+          (t.evidencia ? '<div class="small">Evidencia: ' + esc(t.evidencia) + '</div>' : "") +
+          '</div><span class="estado-tag ' + (t.estado === "hecha" ? "terminada" : t.estado === "en_curso" ? "en_curso" : t.estado === "en_revision" ? "en_revision" : t.estado === "relevada" ? "pausada" : "en_cola") + '">' + esc(ESTADOS_TAREA[t.estado] || t.estado) + '</span></div>';
+      }).join("") : '<p class="small">Máximo aún no divide esta misión en tareas.</p>';
+      var mensajes = (j.mensajes || []).concat(mensajesEnCola(j.mision.id));
+      renderHilo("hilo-mision", mensajes, "pastilla-nuevos-mision");
+      document.getElementById("hilo-mision-eventos").innerHTML = (j.eventos || []).map(function(e){
+        return "<li>" + esc(e.texto) + "<time>" + hora(e.creado_en) + " · " + hace(e.creado_en) + "</time></li>";
+      }).join("") || "<li>Sin eventos todavía.</li>";
+    }).catch(function(e){ if (!silencioso) document.getElementById("hilo-mision-meta").textContent = e.message; });
+  }
+
+  /* ---------- render: equipo (9 puestos) ---------- */
+  function icon(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
+  var PUESTOS = [
+    { id:"maximo", grupo:"Mando", name:"Máximo", color:"#60A5FA", color2:"#1D4ED8", full:true, icon:icon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'), role:"Coordinador: recibe la misión, la divide en tareas, reparte el trabajo y consolida el resultado con evidencia.", review:"Revisor y Auditor verifican el cierre y la evidencia." },
+    { id:"investigador", grupo:"Producción", name:"Investigador", color:"#4ADE80", color2:"#15803D", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'), role:"Busca fuentes y contrasta cada afirmación con evidencia.", review:"Revisor contrasta sus fuentes y afirmaciones." },
+    { id:"disenador", grupo:"Producción", name:"Diseñador", color:"#C084FC", color2:"#7E22CE", icon:icon('<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'), role:"Diseña interfaces y documentos antes de implementarlos.", review:"Revisor revisa el diseño antes de implementarlo." },
+    { id:"programador", grupo:"Producción", name:"Programador", color:"#FB923C", color2:"#C2410C", icon:icon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'), role:"Escribe el código en su rama de trabajo, con su lease vigente.", review:"Probador y Revisor." },
+    { id:"documentador", grupo:"Producción", name:"Documentador", color:"#FDE047", color2:"#A16207", icon:icon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'), role:"Lleva la bitácora y prepara los resúmenes para ti.", review:"Revisor verifica la bitácora y los resúmenes." },
+    { id:"probador", grupo:"Control", name:"Probador", color:"#22D3EE", color2:"#0E7490", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="m8.5 11 2 2 3.5-3.5"/>'), role:"Ejecuta pruebas, reproduce fallos y mide el resultado.", review:"Revisor revisa sus resultados y evidencias." },
+    { id:"revisor", grupo:"Control", name:"Revisor", color:"#F472B6", color2:"#BE185D", icon:icon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'), role:"Primera revisión independiente, con evidencia real.", review:"Independiente: no lo revisa quien hizo el trabajo." },
+    { id:"auditor", grupo:"Control", name:"Auditor crítico", color:"#F87171", color2:"#B91C1C", full:true, icon:icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'), role:"Segunda revisión: intenta refutar el trabajo antes de aprobarlo.", review:"Independiente: no lo revisa quien hizo el trabajo." },
+    { id:"respaldo", grupo:"Respaldo", name:"Agente de respaldo", color:"#94A3B8", color2:"#334155", full:true, respaldo:true, icon:icon('<path d="M12 2a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 11l-4 7M12 11l4 7M12 11v7"/><rect x="9" y="18" width="6" height="4" rx="1"/>'), role:"Sustituye a un puesto que falla o queda bloqueado, con el paquete de relevo completo.", review:"Solo entra con un relevo probado y su token vigente." }
+  ];
+  function renderEquipo(){
+    var enVivo = modo === "conectado" && datos && datos.agentes && datos.agentes.length;
+    document.getElementById("equipo-nota").textContent = enVivo
+      ? "Los 9 puestos con su estado real, actualizado cada ~10 s."
+      : "Descripción de puestos · Estado en vivo no disponible";
+    var porId = {};
+    if (enVivo) datos.agentes.forEach(function(a){ porId[a.id] = a; });
+    var grupos = ["Mando","Producción","Control","Respaldo"];
+    document.getElementById("team-groups").innerHTML = grupos.map(function(g){
+      var miembros = PUESTOS.filter(function(p){ return p.grupo === g; });
+      var cards = miembros.map(function(p){
+        var vivo = porId[p.id];
+        var tag = "";
+        if (enVivo && vivo){
+          if (vivo.estado === "ocupado") tag = '<span class="busy-tag">Ocupado' + (vivo.tarea_actual ? " · " + esc(vivo.tarea_actual) : "") + '</span>';
+          else if (vivo.estado === "no_disponible") tag = '<span class="na-tag">No disponible</span>';
+          else tag = '<span class="ok-tag">Disponible</span>';
+        } else if (p.respaldo) tag = '<span class="na-tag">No disponible</span>';
+        return '<article class="agent-card surface3d' + (p.full ? " full" : "") + (p.respaldo ? " respaldo" : "") + '">' +
+          '<button class="agent-btn pressable" type="button" data-puesto="' + p.id + '" aria-haspopup="dialog">' +
+          '<span class="ava" style="background:linear-gradient(160deg,' + p.color + ',' + p.color2 + ');border:2px solid ' + p.color2 + '">' + p.icon + '</span>' +
+          '<b>' + esc(p.name) + ' ›</b><span class="role">' + esc(p.role) + '</span>' + tag + '</button></article>';
+      }).join("");
+      return '<div class="group-head"><h3>' + g + '</h3></div><div class="team-grid">' + cards + '</div>';
+    }).join("");
+    document.querySelectorAll("[data-puesto]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = PUESTOS.find(function(x){ return x.id === b.getAttribute("data-puesto"); });
+        var vivo = porId[p.id];
+        document.getElementById("sheet-ava").innerHTML = p.icon;
+        document.getElementById("sheet-ava").style.background = "linear-gradient(160deg," + p.color + "," + p.color2 + ")";
+        document.getElementById("sheet-name").textContent = p.name;
+        document.getElementById("sheet-role").textContent = p.role;
+        document.getElementById("sheet-review").textContent = p.review;
+        document.getElementById("sheet-estado").textContent = (modo === "conectado" && vivo)
+          ? (vivo.estado === "ocupado" ? "Ocupado · " + (vivo.tarea_actual || "") : vivo.estado === "no_disponible" ? "No disponible (sin relevo probado)" : "Disponible") +
+            (vivo.ultima_accion ? " · Última acción: " + vivo.ultima_accion : "")
+          : "Estado en vivo no disponible (espejo apagado).";
+        abrirHoja("agent-sheet");
+      });
+    });
+  }
+
+  /* ---------- render: actividad ---------- */
+  function feedLocal(){
+    try { return JSON.parse(lsGet(LS.feed) || "[]"); } catch(e){ return []; }
+  }
+  function renderActividad(){
+    var titulo = document.getElementById("actividad-titulo");
+    var feed = document.getElementById("feed-actividad");
+    if (modo === "conectado" && datos){
+      titulo.innerHTML = "Actividad de la fábrica";
+      feed.innerHTML = (datos.actividad || []).map(function(e){
+        return "<li>" + esc(e.texto) + "<time>" + hora(e.creado_en) + " · " + hace(e.creado_en) + "</time></li>";
+      }).join("") || "<li>Sin eventos todavía.</li>";
+    } else {
+      titulo.innerHTML = 'Guardado en este teléfono<span class="local-tag">Solo este teléfono</span>';
+      var local = feedLocal();
+      feed.innerHTML = local.length ? local.map(function(e){
+        return "<li>" + esc(e.texto) + "<time>" + esc(e.cuando) + "</time></li>";
+      }).join("") : "<li>La actividad en directo del equipo aparecerá aquí cuando el espejo esté encendido.</li>";
+    }
+  }
+
+  /* ---------- render: autorizaciones ---------- */
+  var autPendiente = null;
+  function renderAutorizaciones(){
+    var c = document.getElementById("autorizaciones-lista");
+    if (modo !== "conectado" || !datos){
+      c.innerHTML = '<div class="card3d surface3d morado"><h2>Sin conexión con la fábrica</h2><p>No puedes aprobar desde aquí todavía. Las autorizaciones solo se firman en línea con el espejo encendido.</p></div>';
+      return;
+    }
+    var lista = datos.autorizaciones || [];
+    if (!lista.length){ c.innerHTML = '<div class="card3d surface3d morado"><h2>Sin autorizaciones</h2><p>Cuando algo delicado necesite tu sí, aparecerá aquí con la operación exacta.</p></div>'; return; }
+    c.innerHTML = lista.map(function(a){
+      var puedeDecidir = a.estado === "pendiente" && navigator.onLine && !a.decision_pendiente;
+      var estadoTxt = { pendiente:"Pendiente de tu decisión", aprobada:"Aprobada", rechazada:"Rechazada", caducada:"Caducada" }[a.estado] || a.estado;
+      return '<article class="aut-card surface3d"><h3 style="margin:0 0 6px">' + esc(a.operacion) + '</h3>' +
+        '<p class="small">Alcance: ' + esc(a.alcance || "—") + '</p>' +
+        '<p class="hash">Hash: ' + esc(a.hash_corto || "—") + ' · Caduca: ' + (a.caducidad ? hora(a.caducidad) + " (" + hace(a.caducidad) + ")" : "—") + '</p>' +
+        '<p><span class="estado-tag ' + (a.estado === "aprobada" ? "terminada" : a.estado === "pendiente" ? "en_cola" : "pausada") + '">' + esc(estadoTxt) + '</span></p>' +
+        (a.decision_pendiente ? '<p class="status-ok">Decisión en cola (' + (a.decision_pendiente === "aprobar" ? "aprobar" : "rechazar") + ') · Máximo la aplica en el Space en su próxima revisión.</p>' : "") +
+        (a.estado === "pendiente" && !navigator.onLine ? '<p class="status-err">Sin conexión: no se puede aprobar sin conexión.</p>' : "") +
+        (puedeDecidir ? '<div class="fila-botones"><button class="btn-aprobar pressable" type="button" data-aprobar="' + esc(a.id) + '">Aprobar</button><button class="btn-rechazar pressable" type="button" data-rechazar="' + esc(a.id) + '">Rechazar</button></div>' : "") +
+        '</article>';
+    }).join("");
+    c.querySelectorAll("[data-aprobar]").forEach(function(b){ b.addEventListener("click", function(){ pedirDecision(b.getAttribute("data-aprobar"), "aprobar"); }); });
+    c.querySelectorAll("[data-rechazar]").forEach(function(b){ b.addEventListener("click", function(){ pedirDecision(b.getAttribute("data-rechazar"), "rechazar"); }); });
+  }
+  function pedirDecision(id, decision){
+    var a = (datos.autorizaciones || []).find(function(x){ return x.id === id; });
+    if (!a) return;
+    autPendiente = { id: id, decision: decision };
+    document.getElementById("aut-confirmar-titulo").textContent = decision === "aprobar" ? "¿Aprobar esta operación?" : "¿Rechazar esta operación?";
+    document.getElementById("aut-confirmar-resumen").textContent = a.operacion + "\n\nAlcance: " + (a.alcance || "—") + "\nHash: " + (a.hash_corto || "—");
+    document.getElementById("btn-aut-confirmar").textContent = decision === "aprobar" ? "Sí, aprobar" : "Sí, rechazar";
+    document.getElementById("aut-confirmar-status").textContent = "";
+    abrirHoja("sheet-autorizacion");
+  }
+  document.getElementById("btn-aut-confirmar").addEventListener("click", function(){
+    if (!autPendiente) return;
+    var estadoEl = document.getElementById("aut-confirmar-status");
+    estadoEl.textContent = "Enviando tu decisión…";
+    apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"decision_autorizacion",
+      payload:{ autorizacion_id: autPendiente.id, decision: autPendiente.decision } } })
+      .then(function(){ cerrarHojas(); autPendiente = null; cargarEstado(); })
+      .catch(function(e){ estadoEl.textContent = e.message; });
+  });
+
+  /* ---------- render: historial ---------- */
+  function renderHistorial(){
+    var c = document.getElementById("historial-lista");
+    if (modo !== "conectado" || !datos){
+      c.innerHTML = '<div class="card3d surface3d"><h2>Hitos en este teléfono<span class="local-tag">Solo este teléfono</span></h2><p>El historial real de misiones aparecerá cuando el espejo esté encendido.</p></div>';
+      return;
+    }
+    var terminadas = (datos.misiones || []).filter(function(m){ return m.estado === "terminada"; });
+    c.innerHTML = terminadas.length ? terminadas.map(function(m){
+      return '<article class="aut-card surface3d"><h3 style="margin:0 0 6px">' + esc(m.titulo) + (m.space_id ? ' <span class="small">#' + esc(m.space_id) + '</span>' : "") + '</h3>' +
+        (m.resultado ? '<p>' + esc(m.resultado) + '</p>' : "") +
+        (m.veredicto ? '<p><span class="estado-tag terminada">Veredicto: ' + esc(m.veredicto) + '</span></p>' : "") +
+        '<p class="small">' + m.progreso.hechas + ' de ' + m.progreso.total + ' tareas · ' + hace(m.actualizada_en) + '</p>' +
+        '<button class="ghost pressable" type="button" data-ver-mision="' + esc(m.id) + '">Ver hilo y evidencia</button></article>';
+    }).join("") : '<div class="card3d surface3d morado"><h2>Sin misiones terminadas todavía</h2><p>Al cerrar una misión, su resultado y veredicto quedan aquí.</p></div>';
+    c.querySelectorAll("[data-ver-mision]").forEach(function(b){
+      b.addEventListener("click", function(){ go("misiones"); abrirHiloMision(b.getAttribute("data-ver-mision"), false); });
+    });
+  }
+
+  function renderTodo(){
+    if (modo === "conectado" && datos){
+      var mensajes = (datos.mensajes_general || []).concat(mensajesEnCola(null));
+      renderHilo("hilo-general", mensajes, "pastilla-nuevos-general");
+    } else {
+      var enCola = mensajesEnCola(null);
+      document.getElementById("hilo-general").innerHTML = enCola.length ? enCola.map(burbujaHTML).join("")
+        : '<div class="card3d surface3d"><h2>Chat con Máximo</h2><p>Cuando el espejo esté encendido, aquí conversas con Máximo y le mandas fotos. Puedes escribir ya: tus mensajes quedan guardados en tu teléfono.</p></div>';
+    }
+    renderMisiones(); renderEquipo(); renderActividad(); renderAutorizaciones(); renderHistorial();
+    actualizarEspejoTexto();
+  }
+
+  /* ---------- visor de foto ---------- */
+  var visorFotos = [], visorIndice = 0, visorZoom = false;
+  function abrirVisor(fotos, indice, pie){
+    visorFotos = fotos; visorIndice = indice || 0; visorZoom = false;
+    document.getElementById("visor").classList.add("open");
+    document.getElementById("visor-pie").textContent = pie || "";
+    mostrarFotoVisor();
+  }
+  function mostrarFotoVisor(){
+    var f = visorFotos[visorIndice]; if (!f) return;
+    var img = document.getElementById("visor-img");
+    img.style.transform = visorZoom ? "scale(2)" : "scale(1)";
+    document.getElementById("visor-contador").textContent = (visorIndice + 1) + " de " + visorFotos.length;
+    document.getElementById("visor-anterior").style.visibility = visorIndice > 0 ? "visible" : "hidden";
+    document.getElementById("visor-siguiente").style.visibility = visorIndice < visorFotos.length - 1 ? "visible" : "hidden";
+    img.src = f.mini;
+    var dl = document.getElementById("visor-descargar");
+    dl.href = f.mini;
+    if (f.id && f.id.indexOf("cola-") !== 0 && modo === "conectado"){
+      apiFetch("/api/fotos/" + encodeURIComponent(f.id) + "/url").then(function(r){
+        img.src = apiUrl() + r.url; dl.href = apiUrl() + r.url;
+      }).catch(function(){});
+    }
+  }
+  document.getElementById("visor-cerrar").addEventListener("click", function(){ document.getElementById("visor").classList.remove("open"); });
+  document.getElementById("visor-anterior").addEventListener("click", function(){ if (visorIndice > 0){ visorIndice--; visorZoom = false; mostrarFotoVisor(); } });
+  document.getElementById("visor-siguiente").addEventListener("click", function(){ if (visorIndice < visorFotos.length - 1){ visorIndice++; visorZoom = false; mostrarFotoVisor(); } });
+  document.getElementById("visor-zona").addEventListener("dblclick", function(){ visorZoom = !visorZoom; mostrarFotoVisor(); });
+  var toqueX = null;
+  document.getElementById("visor-zona").addEventListener("touchstart", function(e){ toqueX = e.touches[0].clientX; }, { passive:true });
+  document.getElementById("visor-zona").addEventListener("touchend", function(e){
+    if (toqueX === null) return;
+    var dx = e.changedTouches[0].clientX - toqueX; toqueX = null;
+    if (dx < -50 && visorIndice < visorFotos.length - 1){ visorIndice++; visorZoom = false; mostrarFotoVisor(); }
+    else if (dx > 50 && visorIndice > 0){ visorIndice--; visorZoom = false; mostrarFotoVisor(); }
   }, { passive:true });
 
-  /* Animación solo al entrar en vista, una vez; brillo máximo 2 ciclos */
-  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (!en.isIntersecting) return;
-      var el = en.target;
-      if (el.classList.contains("big-btn")) el.classList.add("play");
-      else el.classList.add("inview");
-      io.unobserve(el);
-    });
-  }, { threshold: 0.35 }) : null;
-  function watch(el){
-    if (!el) return;
-    if (io) io.observe(el);
-    else { el.classList.add("inview"); el.classList.add("play"); }
+  /* ---------- configuración del espejo ---------- */
+  function actualizarEspejoTexto(){
+    var t = document.getElementById("espejo-estado-texto");
+    if (modo === "conectado") t.textContent = "Espejo conectado · Última sincronización con la fábrica: " + hace(datos.ultima_sincronizacion) + ".";
+    else if (modo === "sin_sesion") t.textContent = "Dirección guardada. Entra con tu usuario y contraseña para conectar.";
+    else if (modo === "error") t.textContent = "La dirección no responde. Revisa la URL o tu conexión.";
+    else t.textContent = "El espejo aún no está encendido. Cuando se despliegue, pega aquí su dirección y entra con tu usuario.";
+    var urlEl = document.getElementById("cfg-url");
+    if (document.activeElement !== urlEl) urlEl.value = apiUrl();
   }
-  document.querySelectorAll(".big-btn").forEach(function(b){
-    watch(b);
-    b.addEventListener("animationend", function(){ b.classList.remove("play"); });
+  document.getElementById("btn-conectar").addEventListener("click", function(){
+    var url = document.getElementById("cfg-url").value.trim().replace(/\/$/, "");
+    var usuario = document.getElementById("cfg-usuario").value.trim();
+    var contrasena = document.getElementById("cfg-contrasena").value;
+    var estadoEl = document.getElementById("cfg-status");
+    if (!url){ estadoEl.textContent = "Pega la dirección del espejo."; return; }
+    lsSet(LS.url, url);
+    estadoEl.textContent = "Conectando…";
+    fetch(url + "/api/login", { method:"POST", headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ usuario: usuario, contrasena: contrasena }) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "No se pudo entrar."); return j; }); })
+      .then(function(j){
+        token = j.token; lsSet(LS.token, token);
+        document.getElementById("cfg-contrasena").value = "";
+        estadoEl.textContent = "Conectado ✓";
+        return cargarEstado().then(function(){ vaciarCola(); });
+      })
+      .catch(function(e){ estadoEl.textContent = e.message; });
   });
-  document.querySelectorAll(".stagger").forEach(watch);
-  watch(document.getElementById("install-banner"));
-  document.addEventListener("visibilitychange", function(){
-    if (document.hidden) document.querySelectorAll(".big-btn.play").forEach(function(b){ b.classList.remove("play"); });
+  document.getElementById("btn-desconectar").addEventListener("click", function(){
+    token = ""; lsDel(LS.token); lsDel(LS.url); datos = null; modo = "apagado";
+    document.getElementById("cfg-status").textContent = "Desconectado. La carcasa sigue funcionando sin datos.";
+    aplicarModo();
   });
 
-  function setMasExpanded(name, open){
-    document.querySelectorAll("[data-mas]").forEach(function(b){
-      b.setAttribute("aria-expanded", (b.getAttribute("data-mas")===name && open) ? "true" : "false");
-    });
-  }
+  /* ---------- Más: paneles ---------- */
   function openMas(name, focusIt){
     go("mas");
     document.querySelectorAll(".mas-panel").forEach(function(p){ p.classList.remove("open"); });
-    var panel = document.getElementById("mas-" + name);
-    if (!panel) return;
+    var panel = document.getElementById("mas-" + name); if (!panel) return;
     panel.classList.add("open");
-    setMasExpanded(name, true);
+    document.querySelectorAll("[data-mas]").forEach(function(b){ b.setAttribute("aria-expanded", b.getAttribute("data-mas") === name ? "true" : "false"); });
     requestAnimationFrame(function(){
       panel.scrollIntoView({ behavior:"smooth", block:"start" });
-      if (focusIt){
-        var h = panel.querySelector("h2");
-        if (h) setTimeout(function(){ h.focus({ preventScroll:true }); }, 320);
-      }
+      if (focusIt){ var h = panel.querySelector("h2"); if (h) setTimeout(function(){ h.focus({ preventScroll:true }); }, 320); }
     });
   }
-  document.querySelectorAll("[data-go]").forEach(function(el){
-    el.addEventListener("click", function(){ go(el.getAttribute("data-go")); });
-  });
   document.querySelectorAll("[data-mas]").forEach(function(el){
     el.addEventListener("click", function(){
       var name = el.getAttribute("data-mas");
       var panel = document.getElementById("mas-" + name);
       var wasOpen = panel && panel.classList.contains("open");
       document.querySelectorAll(".mas-panel").forEach(function(p){ p.classList.remove("open"); });
-      if (panel && !wasOpen){
-        panel.classList.add("open");
-        setMasExpanded(name, true);
-        panel.scrollIntoView({ behavior:"smooth", block:"start" });
-        var h = panel.querySelector("h2");
-        if (h) setTimeout(function(){ h.focus({ preventScroll:true }); }, 320);
-      } else setMasExpanded(name, false);
+      if (panel && !wasOpen) openMas(name, true);
+      else document.querySelectorAll("[data-mas]").forEach(function(b){ b.setAttribute("aria-expanded", "false"); });
     });
   });
   document.querySelectorAll("[data-go-mas]").forEach(function(el){
     el.addEventListener("click", function(){ openMas(el.getAttribute("data-go-mas"), true); });
   });
-  window.addEventListener("resize", function(){ movePill(current); measureHeader(); });
-  window.addEventListener("orientationchange", function(){ setTimeout(function(){ movePill(current); measureHeader(); }, 120); });
-  window.addEventListener("load", function(){ movePill(current); measureHeader(); });
-  movePill("chat"); measureHeader();
 
-  var draftEl = document.getElementById("draft");
-  document.getElementById("tile-write").addEventListener("click", function(){
-    document.getElementById("draft-card").scrollIntoView({ behavior:"smooth", block:"start" });
-    setTimeout(function(){ draftEl.focus({ preventScroll:true }); }, 320);
-  });
-
-  var pill = document.getElementById("net-pill");
-  function net(){
-    var on = navigator.onLine;
-    pill.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>' + (on ? "En línea" : "Sin conexión");
-    pill.className = "pill " + (on ? "on" : "off");
-    document.getElementById("offline-banner").classList.toggle("hidden", on);
-    document.getElementById("offline-banner-mas").classList.toggle("hidden", on);
-  }
-  window.addEventListener("online", net);
-  window.addEventListener("offline", net);
-  net();
-
-  function icon(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
-  var groups = [
-    { name:"Mando", desc:"Recibe la misión y consolida el resultado.", members:[
-      { name:"Máximo", color:"#60A5FA", color2:"#1D4ED8", full:true, icon:icon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'), role:"Coordinador: recibe la misión, la divide en tareas, reparte el trabajo y consolida el resultado con evidencia.", review:"Revisor y Auditor verifican el cierre y la evidencia." }
-    ]},
-    { name:"Producción", desc:"Investigan, diseñan, programan y documentan.", members:[
-      { name:"Investigador", color:"#4ADE80", color2:"#15803D", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'), role:"Busca fuentes y contrasta cada afirmación con evidencia.", review:"Revisor contrasta sus fuentes y afirmaciones." },
-      { name:"Diseñador", color:"#C084FC", color2:"#7E22CE", icon:icon('<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'), role:"Diseña interfaces y documentos antes de implementarlos.", review:"Revisor revisa el diseño antes de implementarlo." },
-      { name:"Programador", color:"#FB923C", color2:"#C2410C", icon:icon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'), role:"Escribe el código en su rama de trabajo, con su lease vigente.", review:"Probador y Revisor." },
-      { name:"Documentador", color:"#FDE047", color2:"#A16207", icon:icon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'), role:"Lleva la bitácora y prepara los resúmenes para ti.", review:"Revisor verifica la bitácora y los resúmenes." }
-    ]},
-    { name:"Control", desc:"Prueban y revisan sin tocar su propio trabajo.", members:[
-      { name:"Probador", color:"#22D3EE", color2:"#0E7490", icon:icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="m8.5 11 2 2 3.5-3.5"/>'), role:"Ejecuta pruebas, reproduce fallos y mide el resultado.", review:"Revisor revisa sus resultados y evidencias." },
-      { name:"Revisor", color:"#F472B6", color2:"#BE185D", icon:icon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'), role:"Primera revisión independiente, con evidencia real.", review:"Independiente: no lo revisa quien hizo el trabajo." },
-      { name:"Auditor crítico", color:"#F87171", color2:"#B91C1C", full:true, icon:icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'), role:"Segunda revisión: intenta refutar el trabajo antes de aprobarlo.", review:"Independiente: no lo revisa quien hizo el trabajo." }
-    ]},
-    { name:"Respaldo", desc:"Entra solo cuando un relevo está probado.", members:[
-      { name:"Agente de respaldo", color:"#94A3B8", color2:"#334155", full:true, respaldo:true, icon:icon('<path d="M12 2a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 11l-4 7M12 11l4 7M12 11v7"/><rect x="9" y="18" width="6" height="4" rx="1"/>'), role:"Sustituye a un puesto que falla o queda bloqueado, con el paquete de relevo completo.", review:"Solo entra con un relevo probado y su token vigente." }
-    ]}
-  ];
-  var flat = [];
-  groups.forEach(function(g){ g.members.forEach(function(m){ flat.push(m); }); });
-  var teamGroups = document.getElementById("team-groups");
-  var fi = 0;
-  teamGroups.innerHTML = groups.map(function(g){
-    var cards = g.members.map(function(a){
-      var i = fi++;
-      var tag = a.respaldo ? '<span class="na-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>No disponible</span>' : "";
-      var cls = "agent-card surface3d" + (a.full ? " full" : "") + (a.respaldo ? " respaldo" : "");
-      return '<article class="' + cls + '">' +
-        '<button class="agent-btn pressable" type="button" data-agent="' + i + '" aria-haspopup="dialog">' +
-        '<span class="ava" style="background:linear-gradient(160deg,' + a.color + ',' + a.color2 + ');border:2px solid ' + a.color2 + '">' + a.icon + '</span>' +
-        '<b>' + a.name + ' <span class="chev" aria-hidden="true">›</span></b>' +
-        '<span class="role">' + a.role + '</span>' + tag +
-        '</button></article>';
-    }).join("");
-    return '<div class="group-head"><h3>' + g.name + '</h3><p>' + g.desc + '</p></div><div class="team-grid stagger">' + cards + '</div>';
-  }).join("");
-  teamGroups.querySelectorAll(".stagger").forEach(watch);
-
-  var sheet = document.getElementById("agent-sheet");
-  var backdrop = document.getElementById("sheet-backdrop");
-  var lastOpener = null;
-  function openSheet(a, opener){
-    lastOpener = opener;
-    document.getElementById("sheet-ava").innerHTML = a.icon;
-    document.getElementById("sheet-ava").style.background = "linear-gradient(160deg," + a.color + "," + a.color2 + ")";
-    document.getElementById("sheet-name").textContent = a.name;
-    document.getElementById("sheet-role").textContent = a.role;
-    document.getElementById("sheet-review").textContent = a.review;
-    document.getElementById("sheet-live").textContent = a.respaldo ? "Ver el equipo en Muse" : "Ver en vivo en Muse";
-    sheet.classList.add("open");
-    backdrop.classList.add("open");
-    sheet.setAttribute("aria-hidden", "false");
-    document.body.classList.add("sheet-open");
-    document.getElementById("sheet-name").focus({ preventScroll:true });
-  }
-  function closeSheet(){
-    sheet.classList.remove("open");
-    backdrop.classList.remove("open");
-    sheet.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("sheet-open");
-    if (lastOpener) lastOpener.focus({ preventScroll:true });
-  }
-  teamGroups.querySelectorAll("[data-agent]").forEach(function(btn){
-    btn.addEventListener("click", function(){ openSheet(flat[+btn.getAttribute("data-agent")], btn); });
-  });
-  document.getElementById("sheet-close").addEventListener("click", closeSheet);
-  backdrop.addEventListener("click", closeSheet);
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet(); });
-
-  function loadFeed(){
-    try { return JSON.parse(localStorage.getItem(LS.feed) || "[]"); } catch(e){ return []; }
-  }
-  function saveFeed(f){ try { localStorage.setItem(LS.feed, JSON.stringify(f.slice(0,30))); } catch(e){} }
-  function pushFeed(txt){
-    var f = loadFeed();
-    f.unshift({ t: new Date().toISOString(), x: txt });
-    saveFeed(f); renderFeed();
-  }
-  function fmt(iso){
-    try { return new Date(iso).toLocaleString("es", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
-    catch(e){ return iso; }
-  }
-  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-  function isMilestone(x){ return /Primera apertura|instalada|Arranque completo/.test(x); }
-  function renderFeed(){
-    var f = loadFeed();
-    document.getElementById("feed-local").innerHTML = f.length
-      ? f.map(function(i){ return "<li>"+esc(i.x)+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
-      : "<li>Todavía no hay actividad guardada en este teléfono.</li>";
-    var h = f.filter(function(i){ return isMilestone(i.x); });
-    document.getElementById("history-local").innerHTML = h.length
-      ? h.map(function(i){ return "<li>"+esc(i.x)+"<time>"+fmt(i.t)+"</time></li>"; }).join("")
-      : "<li>Todavía no hay hitos en este teléfono: aquí aparecerán la instalación y el arranque completo.</li>";
-  }
-  renderFeed();
-  var last = null;
-  try { last = localStorage.getItem(LS.last); } catch(e){}
-  if (!last) pushFeed("Primera apertura de Command Center en este teléfono.");
-  try { localStorage.setItem(LS.last, new Date().toISOString()); } catch(e){}
-
-  var dstatus = document.getElementById("draft-status");
-  var copyBtn = document.getElementById("btn-copy");
-  try { draftEl.value = localStorage.getItem(LS.draft) || ""; } catch(e){}
-  function growDraft(){
-    draftEl.style.height = "auto";
-    draftEl.style.height = Math.min(draftEl.scrollHeight, 220) + "px";
-  }
-  growDraft();
-  if (draftEl.value) { dstatus.textContent = "Guardado en este teléfono ✓"; dstatus.className = "status-ok"; }
-  draftEl.addEventListener("input", function(){
-    growDraft();
-    try { localStorage.setItem(LS.draft, draftEl.value); } catch(e){}
-    if (draftEl.value) { dstatus.textContent = "Guardado en este teléfono ✓"; dstatus.className = "status-ok"; }
-    else { dstatus.textContent = ""; dstatus.className = "small"; }
-  });
-  copyBtn.addEventListener("click", function(){
-    var t = draftEl.value.trim();
-    if (!t) { dstatus.textContent = "Escribe primero tu misión."; dstatus.className = "status-err"; return; }
-    function done(){
-      dstatus.textContent = "Copiado ✓ Pégalo en Muse y arranca."; dstatus.className = "status-ok";
-      copyBtn.textContent = "✓ Copiado";
-      setTimeout(function(){ copyBtn.textContent = "Copiar borrador"; }, 1600);
-      pushFeed("Borrador de misión copiado para Muse.");
-    }
-    function fail(){ dstatus.textContent = "Copia manual: mantén pulsado el texto."; dstatus.className = "status-err"; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(done).catch(fail);
-    } else {
-      draftEl.select(); try { document.execCommand("copy"); done(); } catch(e){ fail(); }
-    }
-  });
-
-  var deferred = null;
-  var banner = document.getElementById("install-banner");
-  var installedBadge = document.getElementById("installed-badge");
-  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (standalone) { banner.classList.add("hidden"); installedBadge.classList.remove("hidden"); }
-  window.addEventListener("beforeinstallprompt", function(e){
-    e.preventDefault(); deferred = e;
-  });
+  /* ---------- instalación, checklist, animaciones ---------- */
+  var deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstall = e; });
+  function esInstalada(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
+  if (esInstalada()){ document.getElementById("install-banner").classList.add("hidden"); document.getElementById("installed-badge").classList.remove("hidden"); }
   document.getElementById("btn-install").addEventListener("click", function(){
-    if (deferred) {
-      deferred.prompt();
-      deferred.userChoice.then(function(r){
-        if (r && r.outcome === "accepted") {
-          pushFeed("Command Center instalada en la pantalla de inicio.");
-          banner.classList.add("hidden"); installedBadge.classList.remove("hidden");
-        }
-        deferred = null;
+    if (deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall = null; }); }
+    else openMas("guia", true);
+  });
+  var CHECKS = ["Instalar la app en la pantalla de inicio", "Abrir Command Center en vivo", "Conectar el espejo (cuando se encienda)", "Enviar tu primera misión"];
+  function renderChecks(){
+    var hechos = []; try { hechos = JSON.parse(lsGet(LS.checks) || "[]"); } catch(e){}
+    var c = document.getElementById("checklist");
+    c.innerHTML = CHECKS.map(function(t, i){
+      return '<label class="check"><input type="checkbox" data-check="' + i + '"' + (hechos[i] ? " checked" : "") + '><span>' + esc(t) + '</span></label>';
+    }).join("");
+    var n = hechos.filter(Boolean).length;
+    document.getElementById("check-progress-text").textContent = n + " de " + CHECKS.length;
+    document.getElementById("check-progress-fill").style.transform = "scaleX(" + (n / CHECKS.length) + ")";
+    document.getElementById("check-done").classList.toggle("hidden", n !== CHECKS.length);
+    c.querySelectorAll("[data-check]").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        var h = []; try { h = JSON.parse(lsGet(LS.checks) || "[]"); } catch(e){}
+        h[parseInt(cb.getAttribute("data-check"), 10)] = cb.checked;
+        lsSet(LS.checks, JSON.stringify(h)); renderChecks();
       });
-    } else {
-      openMas("guia", true);
-    }
-  });
-  window.addEventListener("appinstalled", function(){
-    banner.classList.add("hidden"); installedBadge.classList.remove("hidden");
-    pushFeed("Command Center instalada en la pantalla de inicio.");
-  });
-
-  var checks = [
-    "Instalar Command Center en la pantalla de inicio",
-    "Abrir el centro de mando en Muse",
-    "Lanzar la primera misión",
-    "Revisar las decisiones pendientes"
-  ];
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(LS.checks) || "{}"); } catch(e){}
-  var cl = document.getElementById("checklist");
-  function renderCheckProgress(){
-    var n = checks.filter(function(_, i){ return !!saved[i]; }).length;
-    document.getElementById("check-progress-text").textContent = n + " de 4";
-    document.getElementById("check-progress-fill").style.transform = "scaleX(" + (n / 4) + ")";
-    document.getElementById("check-done").classList.toggle("hidden", n !== 4);
-    if (n === 4 && !loadFeed().some(function(i){ return /Arranque completo/.test(i.x); })) {
-      pushFeed("Arranque completo en este teléfono.");
-    }
-  }
-  cl.innerHTML = checks.map(function(c,i){
-    return '<label class="check"><input type="checkbox" data-i="'+i+'"'+(saved[i]?" checked":"")+'>'+c+'</label>';
-  }).join("");
-  cl.querySelectorAll("input").forEach(function(inp){
-    inp.addEventListener("change", function(){
-      saved[inp.getAttribute("data-i")] = inp.checked;
-      try { localStorage.setItem(LS.checks, JSON.stringify(saved)); } catch(e){}
-      renderCheckProgress();
     });
-  });
-  renderCheckProgress();
-
+  }
   var reduceSwitch = document.getElementById("reduce-switch");
-  var reduceOn = false;
-  try { reduceOn = localStorage.getItem(LS.reduce) === "1"; } catch(e){}
-  function applyReduce(){
-    document.body.classList.toggle("reduce-motion", reduceOn);
-    reduceSwitch.setAttribute("aria-checked", reduceOn ? "true" : "false");
+  function aplicarReduce(){
+    var on = lsGet(LS.reduce) === "1";
+    document.body.classList.toggle("reduce-motion", on);
+    reduceSwitch.setAttribute("aria-checked", on ? "true" : "false");
   }
-  applyReduce();
-  reduceSwitch.addEventListener("click", function(){
-    reduceOn = !reduceOn;
-    try { localStorage.setItem(LS.reduce, reduceOn ? "1" : "0"); } catch(e){}
-    applyReduce();
-  });
+  reduceSwitch.addEventListener("click", function(){ lsSet(LS.reduce, lsGet(LS.reduce) === "1" ? "0" : "1"); aplicarReduce(); });
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
-    });
+  /* ---------- arranque ---------- */
+  if (!lsGet(LS.last)){
+    var f = feedLocal(); f.unshift({ texto:"Primera apertura de Command Center en este teléfono.", cuando: new Date().toLocaleString("es") });
+    lsSet(LS.feed, JSON.stringify(f.slice(0, 20)));
   }
+  lsSet(LS.last, new Date().toISOString());
+  aplicarReduce(); renderChecks(); net(); composerVisible(); actualizarEnviar();
+  cargarEstado().then(function(){ vaciarCola(); });
+  arrancarSondeo();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
 </body>
