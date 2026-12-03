@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Command Center — Fábrica de Ernesto</title>
-<meta name="description" content="Command Center móvil de la fábrica multiagente de Ernesto: chat con Máximo, misiones, equipo, actividad, autorizaciones e historial.">
+<title>Muse Web — Fábrica de Ernesto</title>
+<meta name="description" content="Muse Web: la fábrica multiagente de Ernesto en su iPhone. Chat con Máximo, misiones, tareas, equipo, actividad, autorizaciones e historial, en vivo.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Command Center">
+<meta name="apple-mobile-web-app-title" content="Muse Web">
 <style>
   :root{
     --bg:#0B1020; --bg-glow:#111A33; --surface:#161E36; --surface-2:#1D2747;
@@ -164,7 +164,9 @@
   .progreso-track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
   .progreso-fill{height:100%;background:var(--naranja);border-radius:999px}
   .btn-volver{min-height:48px;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:12px}
-  .tarea-fila{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem;align-items:flex-start}
+  .tarea-fila{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.9375rem;align-items:flex-start}
+  button.tarea-fila{width:100%;background:transparent;border-left:none;border-right:none;border-top:none;color:var(--txt);text-align:left;cursor:pointer;font:inherit;min-height:52px}
+  .feed button.feed-tarea{display:block;width:100%;background:transparent;border:none;color:var(--txt);text-align:left;cursor:pointer;font:inherit;padding:0}
   .tarea-fila:last-child{border-bottom:none}
   .tarea-fila .info{flex:1}
   .tarea-fila .puesto{color:var(--mut);font-size:.875rem}
@@ -268,7 +270,7 @@
   <div class="hrow">
     <div class="avatar-max" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
     <div>
-      <h1>Command Center</h1>
+      <h1>Muse Web</h1>
       <div class="sub">Fábrica multiagente de Ernesto</div>
     </div>
     <span class="pill" id="net-pill" role="status">…</span>
@@ -309,12 +311,12 @@
       <button class="tile surface3d pressable" data-go="actividad" type="button"><span class="ic-badge dark" style="background:var(--amarillo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><b>Actividad</b><span class="desc">Tareas, relevos y eventos del equipo.</span></button>
     </div>
     <div class="card3d surface3d" id="install-banner">
-      <h2>Instala Command Center en tu pantalla de inicio</h2>
+      <h2>Instala Muse Web en tu pantalla de inicio</h2>
       <p>Tu centro de mando como una app más del teléfono, sin pasar por tiendas.</p>
       <button class="ghost pressable" id="btn-install" type="button">Instalar la app</button>
       <button class="ghost pressable" data-go-mas="guia" type="button">Ver guía paso a paso</button>
     </div>
-    <p class="status-ok hidden" id="installed-badge">✓ Command Center instalada en tu pantalla de inicio.</p>
+    <p class="status-ok hidden" id="installed-badge">✓ Muse Web instalada en tu pantalla de inicio.</p>
   </section>
 
   <!-- MISIONES -->
@@ -330,12 +332,15 @@
     </div>
     <div id="mision-hilo-vista" class="hidden">
       <button class="btn-volver pressable" id="btn-volver-misiones" type="button">‹ Misiones</button>
-      <div class="banner-verde hidden" id="banner-mision-enviada" role="status">Misión enviada · En cola de revisión</div>
+      <div class="banner-verde hidden" id="banner-mision-enviada" role="status">Misión enviada · Máximo la crea en minutos</div>
+      <div class="banner-verde hidden" id="banner-tarea-enviada" role="status">Tarea enviada · la fábrica la crea en minutos</div>
       <div class="card3d surface3d naranja">
         <h2 id="hilo-mision-titulo">Misión</h2>
         <p id="hilo-mision-meta"></p>
         <h3 style="font-size:.9375rem;text-transform:uppercase;color:var(--mut);letter-spacing:.05em">Tareas</h3>
         <div id="hilo-mision-tareas"></div>
+        <button class="big-btn naranja pressable" id="btn-nueva-tarea" type="button" style="margin-top:12px">+ Tarea</button>
+        <p class="small">Toca una tarea para ver su detalle, resultado y veredicto.</p>
       </div>
       <div class="hilo" id="hilo-mision" aria-live="polite"></div>
       <button class="pastilla-nuevos hidden" id="pastilla-nuevos-mision" type="button">Mensajes nuevos ↓</button>
@@ -348,9 +353,27 @@
 
   <!-- EQUIPO -->
   <section class="screen" id="scr-equipo" aria-label="Equipo">
-    <p class="honest-line" id="equipo-nota">Los puestos de la fábrica y su estado real.</p>
-    <div id="team-groups"></div>
-    <p class="small" style="margin-top:12px">Toca un puesto para ver qué hace y quién lo revisa.</p>
+    <div id="equipo-lista-vista">
+      <p class="honest-line" id="equipo-nota">Los puestos de la fábrica y su estado real.</p>
+      <div id="team-groups"></div>
+      <p class="small" style="margin-top:12px">Toca un puesto para ver qué hace, quién lo revisa y hablar con él.</p>
+    </div>
+    <div id="agente-hilo-vista" class="hidden">
+      <button class="btn-volver pressable" id="btn-volver-equipo" type="button">‹ Equipo</button>
+      <div class="card3d surface3d verde">
+        <h2 id="agente-hilo-titulo">Puesto</h2>
+        <p id="agente-hilo-meta"></p>
+        <p class="honest-line">Máximo coordina la respuesta del equipo. Las respuestas llegan en minutos, no al instante.</p>
+      </div>
+      <div class="hilo" id="hilo-agente" aria-live="polite"></div>
+      <button class="pastilla-nuevos hidden" id="pastilla-nuevos-agente" type="button">Mensajes nuevos ↓</button>
+      <div class="card3d surface3d">
+        <label class="campo" for="agente-texto">Mensaje para este puesto</label>
+        <textarea id="agente-texto" rows="3" placeholder="Escribe tu mensaje…" aria-label="Mensaje para el puesto"></textarea>
+        <button class="big-btn pressable" id="btn-enviar-agente" type="button" style="margin-top:10px">Enviar</button>
+        <p class="small" id="agente-status" role="status"></p>
+      </div>
+    </div>
   </section>
 
   <!-- ACTIVIDAD -->
@@ -509,6 +532,37 @@
   </div>
 </div>
 
+<!-- Hoja nueva tarea -->
+<div class="sheet" id="sheet-nueva-tarea" role="dialog" aria-modal="true" aria-label="Nueva tarea" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2>Nueva tarea</h2><button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar">✕</button></div>
+    <p class="small" id="nt-mision-nombre"></p>
+    <label class="campo" for="nt-titulo">Título de la tarea</label>
+    <input type="text" id="nt-titulo" placeholder="Ej.: Revisar el informe y traer evidencia">
+    <label class="campo" for="nt-descripcion">Descripción (opcional)</label>
+    <textarea id="nt-descripcion" placeholder="Qué debe hacer, con qué evidencia…" style="min-height:100px"></textarea>
+    <label class="campo" for="nt-agente">Puesto (opcional)</label>
+    <select id="nt-agente"><option value="">Lo decide Máximo</option></select>
+    <button class="big-btn naranja pressable" id="nt-enviar" type="button">Enviar tarea</button>
+    <p class="small" id="nt-status" role="status"></p>
+  </div>
+</div>
+
+<!-- Hoja detalle de tarea -->
+<div class="sheet" id="sheet-tarea" role="dialog" aria-modal="true" aria-labelledby="tarea-detalle-titulo" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="tarea-detalle-titulo" tabindex="-1">Tarea</h2><button class="sheet-close pressable" data-cerrar-hoja type="button" aria-label="Cerrar detalle">✕</button></div>
+    <h3>Estado</h3><p id="tarea-detalle-estado"></p>
+    <h3>Puesto</h3><p id="tarea-detalle-agente"></p>
+    <h3>Misión</h3><p id="tarea-detalle-mision"></p>
+    <h3>Resultado</h3><p id="tarea-detalle-resultado"></p>
+    <h3>Veredicto del Capataz</h3><p id="tarea-detalle-veredicto"></p>
+    <button class="big-btn pressable" id="btn-preguntar-tarea" type="button" style="margin-top:14px">Preguntar por esta tarea</button>
+  </div>
+</div>
+
 <!-- Hoja detalle de agente -->
 <div class="sheet" id="agent-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" aria-hidden="true">
   <div class="sheet-inner">
@@ -521,6 +575,7 @@
     <h3>Qué hace</h3><p id="sheet-role"></p>
     <h3>Lo revisa</h3><p id="sheet-review"></p>
     <h3>Estado</h3><p id="sheet-estado"></p>
+    <button class="big-btn pressable" id="btn-hablar-agente" type="button" style="margin-top:14px">Hablar con este puesto</button>
   </div>
 </div>
 
@@ -714,6 +769,34 @@
   var ESTADOS_MISION = { en_cola:"En cola", en_curso:"En curso", en_revision:"En revisión", terminada:"Terminada", pausada:"Pausada" };
   var ESTADOS_TAREA = { pendiente:"Pendiente", en_curso:"En curso", en_revision:"En revisión", hecha:"Hecha", relevada:"Relevada" };
 
+  /* ---------- v10: lógica pura (crear tarea, hilo por agente, veredicto) ---------- */
+  function construirPayloadTarea(misionId, titulo, descripcion, agente){
+    return { mision_id: misionId, titulo: String(titulo || "").trim(),
+             descripcion: String(descripcion || "").trim(), agente: agente || null };
+  }
+  function filtrarHiloAgente(mensajes, agenteId){
+    return (mensajes || []).filter(function(m){
+      return m && (m.hilo_agente === agenteId || m.agente === agenteId || m.hilo === agenteId);
+    });
+  }
+  function buscarVeredictoTarea(eventos, tarea){
+    var lista = eventos || [];
+    function esVeredicto(e){ return e && (e.tipo === "veredicto" || /veredicto/i.test(e.texto || "")); }
+    var i, e;
+    for (i = 0; i < lista.length; i++){ e = lista[i];
+      if (esVeredicto(e) && e.tarea_id != null && (String(e.tarea_id) === String(tarea.id) || String(e.tarea_id) === String(tarea.space_id))) return e; }
+    for (i = 0; i < lista.length; i++){ e = lista[i];
+      if (esVeredicto(e) && tarea.space_id && new RegExp("#" + tarea.space_id + "(?!\\d)").test(e.texto || "")) return e; }
+    for (i = 0; i < lista.length; i++){ e = lista[i];
+      if (esVeredicto(e) && tarea.titulo && (e.texto || "").indexOf(tarea.titulo) >= 0) return e; }
+    return null;
+  }
+  var agenteHiloId = null;
+  var agenteSheetId = null;
+  var tareasActuales = [];
+  var tareaDetalleActual = null;
+  var esperaTarea = null;
+
   /* ---------- presencia honesta ---------- */
   function motorRetrasado(){
     var hb = datos && datos.heartbeat;
@@ -807,6 +890,15 @@
     return false;
   }
   function ajustarSondeo(){
+    if (esperaTarea){
+      var creada = hiloMisionDatos && (hiloMisionDatos.tareas || []).some(function(t){ return t.titulo === esperaTarea.titulo; });
+      if (creada){
+        esperaTarea = null;
+        var b = document.getElementById("banner-tarea-enviada");
+        b.textContent = "✓ Tarea creada · ya está en la lista";
+        setTimeout(function(){ b.classList.add("hidden"); b.textContent = "Tarea enviada · la fábrica la crea en minutos"; }, 6000);
+      } else if (Date.now() - esperaTarea.desde > 10 * 60 * 1000) esperaTarea = null;
+    }
     if (esperaRespuesta && (hayRespuestaNuevaDeMaximo() || Date.now() - ultimoEnvioEn > 10 * 60 * 1000)) esperaRespuesta = false;
     arrancarSondeo();
   }
@@ -829,7 +921,7 @@
   }
   function arrancarSondeo(){
     if (sondeoTimer) clearInterval(sondeoTimer);
-    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, esperaRespuesta ? 3000 : 10000);
+    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, (esperaRespuesta || esperaTarea) ? 3000 : 10000);
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) cargarEstado(); });
   document.getElementById("btn-refrescar").addEventListener("click", cargarEstado);
@@ -1244,14 +1336,18 @@
       document.getElementById("hilo-mision-meta").textContent =
         (ESTADOS_MISION[j.mision.estado] || j.mision.estado) + " · " + j.mision.progreso.hechas + " de " + j.mision.progreso.total + " tareas" +
         (j.mision.veredicto ? " · Veredicto: " + j.mision.veredicto : "");
-      document.getElementById("hilo-mision-tareas").innerHTML = j.tareas.length ? j.tareas.map(function(t){
-        return '<div class="tarea-fila"><div class="info"><b>' + esc(t.titulo) + '</b>' +
+      tareasActuales = j.tareas || [];
+      document.getElementById("hilo-mision-tareas").innerHTML = j.tareas.length ? j.tareas.map(function(t, idx){
+        return '<button class="tarea-fila pressable" type="button" data-tarea-idx="' + idx + '" aria-haspopup="dialog"><span class="info"><b>' + esc(t.titulo) + '</b>' +
           (t.space_id ? ' <span class="small">#' + esc(t.space_id) + '</span>' : "") +
-          '<div class="puesto">' + esc(t.puesto) + (t.relevo_motivo ? " · Relevo: " + esc(t.relevo_motivo) : "") + '</div>' +
-          (t.resultado ? '<div>' + esc(t.resultado) + '</div>' : "") +
-          (t.evidencia ? '<div class="small">Evidencia: ' + esc(t.evidencia) + '</div>' : "") +
-          '</div><span class="estado-tag ' + (t.estado === "hecha" ? "terminada" : t.estado === "en_curso" ? "en_curso" : t.estado === "en_revision" ? "en_revision" : t.estado === "relevada" ? "pausada" : "en_cola") + '">' + esc(ESTADOS_TAREA[t.estado] || t.estado) + '</span></div>';
-      }).join("") : '<p class="small">Máximo aún no divide esta misión en tareas.</p>';
+          '<span class="puesto" style="display:block">' + esc(t.puesto) + (t.relevo_motivo ? " · Relevo: " + esc(t.relevo_motivo) : "") + '</span>' +
+          (t.resultado ? '<span style="display:block">' + esc(t.resultado) + '</span>' : "") +
+          (t.evidencia ? '<span class="small" style="display:block">Evidencia: ' + esc(t.evidencia) + '</span>' : "") +
+          '</span><span class="estado-tag ' + (t.estado === "hecha" ? "terminada" : t.estado === "en_curso" ? "en_curso" : t.estado === "en_revision" ? "en_revision" : t.estado === "relevada" ? "pausada" : "en_cola") + '">' + esc(ESTADOS_TAREA[t.estado] || t.estado) + '</span></button>';
+      }).join("") : '<p class="small">Máximo aún no divide esta misión en tareas. Puedes crear la primera con «+ Tarea».</p>';
+      document.querySelectorAll("[data-tarea-idx]").forEach(function(b){
+        b.addEventListener("click", function(){ abrirDetalleTarea(tareasActuales[parseInt(b.getAttribute("data-tarea-idx"), 10)]); });
+      });
       var mensajes = (j.mensajes || []).concat(mensajesEnCola(j.mision.id));
       renderHilo("hilo-mision", mensajes, "pastilla-nuevos-mision");
       document.getElementById("hilo-mision-eventos").innerHTML = (j.eventos || []).map(function(e){
@@ -1259,6 +1355,163 @@
       }).join("") || "<li>Sin eventos todavía.</li>";
     }).catch(function(e){ if (!silencioso) document.getElementById("hilo-mision-meta").textContent = e.message; });
   }
+
+  /* ---------- v10: crear tarea, detalle de tarea, hilo por agente ---------- */
+  function nombrePuesto(id){
+    var p = PUESTOS.find(function(x){ return x.id === id; });
+    if (p) return p.name;
+    var vivo = datos && datos.agentes ? datos.agentes.find(function(a){ return a.id === id; }) : null;
+    return vivo ? (vivo.nombre || vivo.puesto || id) : id;
+  }
+  function llenarSelectAgentes(){
+    var sel = document.getElementById("nt-agente");
+    var lista = (datos && datos.agentes && datos.agentes.length)
+      ? datos.agentes.map(function(a){ return { id: a.id, nombre: a.nombre || a.puesto || a.id }; })
+      : PUESTOS.map(function(p){ return { id: p.id, nombre: p.name }; });
+    sel.innerHTML = '<option value="">Lo decide Máximo</option>' + lista.map(function(a){
+      return '<option value="' + esc(a.id) + '">' + esc(a.nombre) + '</option>';
+    }).join("");
+  }
+  document.getElementById("btn-nueva-tarea").addEventListener("click", function(){
+    if (modo !== "conectado"){
+      document.getElementById("hilo-mision-meta").textContent = "Sin conexión con la fábrica: la tarea se guardará en tu teléfono y se enviará al volver.";
+    }
+    document.getElementById("nt-mision-nombre").textContent = hiloMisionDatos ? ("Misión: " + hiloMisionDatos.mision.titulo) : "";
+    llenarSelectAgentes();
+    document.getElementById("nt-status").textContent = "";
+    abrirHoja("sheet-nueva-tarea");
+  });
+  document.getElementById("nt-enviar").addEventListener("click", function(){
+    var titulo = document.getElementById("nt-titulo").value.trim();
+    var estadoEl = document.getElementById("nt-status");
+    if (!titulo){ estadoEl.textContent = "Escribe el título de la tarea."; return; }
+    if (!hiloMisionId){ estadoEl.textContent = "Abre primero la misión."; return; }
+    var payload = construirPayloadTarea(hiloMisionId, titulo,
+      document.getElementById("nt-descripcion").value, document.getElementById("nt-agente").value);
+    function alEnviar(){
+      cerrarHojas();
+      document.getElementById("nt-titulo").value = ""; document.getElementById("nt-descripcion").value = "";
+      document.getElementById("banner-tarea-enviada").classList.remove("hidden");
+      esperaTarea = { titulo: payload.titulo, desde: Date.now() };
+      arrancarSondeo(); cargarEstado();
+    }
+    estadoEl.textContent = "Enviando tarea…";
+    apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"crear_tarea", payload: payload } })
+      .then(alEnviar)
+      .catch(function(e){
+        if (!navigator.onLine){
+          encolarIntencion("crear_tarea", payload, []).then(function(){
+            alEnviar();
+            document.getElementById("banner-tarea-enviada").textContent = "Tarea guardada en tu teléfono · Se enviará al volver la conexión";
+          });
+        } else estadoEl.textContent = "No se pudo enviar: " + e.message;
+      });
+  });
+
+  function abrirDetalleTarea(t){
+    if (!t) return;
+    tareaDetalleActual = t;
+    var idTxt = t.space_id ? " #" + t.space_id : (t.id ? " #" + t.id : "");
+    document.getElementById("tarea-detalle-titulo").textContent = t.titulo + idTxt;
+    document.getElementById("tarea-detalle-estado").textContent = ESTADOS_TAREA[t.estado] || t.estado || "—";
+    document.getElementById("tarea-detalle-agente").textContent = nombrePuesto(t.puesto || t.agente || "") || "—";
+    var misionTxt = "—";
+    if (hiloMisionDatos && hiloMisionDatos.mision) misionTxt = hiloMisionDatos.mision.titulo;
+    else if (datos && datos.misiones){
+      var m = datos.misiones.find(function(x){ return String(x.id) === String(t.mision_id) || String(x.space_id) === String(t.mision_space_id); });
+      if (m) misionTxt = m.titulo;
+    }
+    document.getElementById("tarea-detalle-mision").textContent = misionTxt;
+    document.getElementById("tarea-detalle-resultado").textContent =
+      (t.resultado || t.resumen || "Sin resultado todavía.") + (t.evidencia ? "\nEvidencia: " + t.evidencia : "");
+    var eventos = [].concat((hiloMisionDatos && hiloMisionDatos.eventos) || [], (datos && datos.actividad) || [], (datos && datos.veredictos) || []);
+    var v = buscarVeredictoTarea(eventos, t);
+    document.getElementById("tarea-detalle-veredicto").textContent = v
+      ? (v.texto || v.veredicto || "Veredicto registrado") + (v.creado_en ? " · " + hora(v.creado_en) + " (" + hace(v.creado_en) + ")" : "")
+      : "Sin veredicto todavía";
+    abrirHoja("sheet-tarea");
+  }
+  document.getElementById("btn-preguntar-tarea").addEventListener("click", function(){
+    if (!tareaDetalleActual) return;
+    var t = tareaDetalleActual;
+    cerrarHojas();
+    go("misiones");
+    var destino = hiloMisionId || t.mision_id || null;
+    if (destino && destino !== hiloMisionId) abrirHiloMision(destino, false);
+    else if (destino) abrirHiloMision(destino, false);
+    var textoEl = document.getElementById("composer-texto");
+    textoEl.value = "Sobre la tarea " + (t.space_id || t.id || "") + " «" + t.titulo + "»: ";
+    actualizarEnviar();
+    setTimeout(function(){ textoEl.focus(); }, 300);
+  });
+
+  function mensajesEnColaAgente(agenteId){
+    return leerCola().filter(function(i){ return i.tipo === "mensaje" && i.payload && i.payload.hilo_agente === agenteId; })
+      .map(function(i){ return { autor:"ernesto", tipo:"texto", texto: i.payload.texto, estado:"en_cola", estado_local:"guardado", creado_en: i.creado_en, adjuntos: [] }; });
+  }
+  function renderHiloAgente(){
+    if (!agenteHiloId) return;
+    var fuentes = [];
+    if (datos){
+      if (datos.mensajes_general) fuentes = fuentes.concat(datos.mensajes_general);
+      if (datos.mensajes) fuentes = fuentes.concat(datos.mensajes);
+      if (datos.mensajes_agentes && datos.mensajes_agentes[agenteHiloId]) fuentes = fuentes.concat(datos.mensajes_agentes[agenteHiloId]);
+    }
+    var mensajes = filtrarHiloAgente(fuentes, agenteHiloId).concat(mensajesEnColaAgente(agenteHiloId));
+    var c = document.getElementById("hilo-agente");
+    c.innerHTML = mensajes.length ? "" : '<div class="card3d surface3d verde"><h2>Sin mensajes todavía</h2><p>Escribe el primero: Máximo coordina la respuesta del equipo y queda en este hilo.</p></div>';
+    if (mensajes.length) renderHilo("hilo-agente", mensajes, "pastilla-nuevos-agente");
+    var vivo = datos && datos.agentes ? datos.agentes.find(function(a){ return a.id === agenteHiloId; }) : null;
+    document.getElementById("agente-hilo-meta").textContent = vivo
+      ? (vivo.estado === "ocupado" ? "Ocupado" + (vivo.tarea_actual ? " · " + vivo.tarea_actual : "") : vivo.estado === "no_disponible" ? "No disponible" : "Disponible") + (vivo.ultima_accion ? " · Última acción: " + vivo.ultima_accion : "")
+      : "Estado en vivo no disponible.";
+  }
+  function abrirHiloAgente(id){
+    agenteHiloId = id;
+    document.getElementById("agente-hilo-titulo").textContent = nombrePuesto(id);
+    document.getElementById("equipo-lista-vista").classList.add("hidden");
+    document.getElementById("agente-hilo-vista").classList.remove("hidden");
+    document.getElementById("agente-status").textContent = "";
+    renderHiloAgente();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById("btn-volver-equipo").addEventListener("click", function(){
+    agenteHiloId = null;
+    document.getElementById("agente-hilo-vista").classList.add("hidden");
+    document.getElementById("equipo-lista-vista").classList.remove("hidden");
+    renderEquipo();
+  });
+  document.getElementById("btn-hablar-agente").addEventListener("click", function(){
+    if (!agenteSheetId) return;
+    cerrarHojas();
+    go("equipo");
+    abrirHiloAgente(agenteSheetId);
+  });
+  document.getElementById("btn-enviar-agente").addEventListener("click", function(){
+    var textoEl = document.getElementById("agente-texto");
+    var texto = textoEl.value.trim();
+    var estadoEl = document.getElementById("agente-status");
+    if (!texto || !agenteHiloId) return;
+    var payload = { texto: texto, hilo_agente: agenteHiloId, mision_id: null };
+    estadoEl.textContent = "Enviando…";
+    apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"mensaje",
+      payload: Object.assign({}, payload, { foto_ids: [] }) } })
+      .then(function(){
+        textoEl.value = "";
+        estadoEl.textContent = motorRetrasado() ? "✓ Enviado · el motor está retrasado, respuesta en cuanto se recupere" : "✓ Enviado · Máximo coordina la respuesta del equipo";
+        esperaRespuesta = true; ultimoEnvioEn = Date.now(); arrancarSondeo(); cargarEstado();
+      })
+      .catch(function(e){
+        if (!navigator.onLine){
+          encolarIntencion("mensaje", payload, []).then(function(){
+            textoEl.value = ""; estadoEl.textContent = "Guardado en tu teléfono · Se enviará al volver la conexión"; renderHiloAgente();
+          });
+        } else estadoEl.textContent = e.message;
+      });
+  });
+  document.getElementById("pastilla-nuevos-agente").addEventListener("click", function(){
+    window.scrollTo(0, document.body.scrollHeight); this.classList.add("hidden");
+  });
 
   /* ---------- render: equipo (puestos reales del estado) ---------- */
   function icon(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
@@ -1304,6 +1557,7 @@
     document.querySelectorAll("[data-puesto]").forEach(function(b){
       b.addEventListener("click", function(){
         var p = PUESTOS.find(function(x){ return x.id === b.getAttribute("data-puesto"); });
+        agenteSheetId = p.id;
         var vivo = porId[p.id];
         document.getElementById("sheet-ava").innerHTML = p.icon;
         document.getElementById("sheet-ava").style.background = "linear-gradient(160deg," + p.color + "," + p.color2 + ")";
@@ -1329,8 +1583,24 @@
     if (modo === "conectado" && datos){
       titulo.innerHTML = "Actividad de la fábrica";
       feed.innerHTML = (datos.actividad || []).map(function(e){
-        return "<li>" + esc(e.texto) + "<time>" + hora(e.creado_en) + " · " + hace(e.creado_en) + "</time></li>";
+        var inner = esc(e.texto) + "<time>" + hora(e.creado_en) + " · " + hace(e.creado_en) + "</time>";
+        if (e.tarea_id != null) return '<li><button class="feed-tarea pressable" type="button" data-act-tarea="' + esc(e.tarea_id) + '" data-act-mision="' + esc(e.mision_id || e.mision_space_id || "") + '">' + inner + "</button></li>";
+        return "<li>" + inner + "</li>";
       }).join("") || "<li>Sin eventos todavía.</li>";
+      feed.querySelectorAll("[data-act-tarea]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var tid = b.getAttribute("data-act-tarea");
+          var mid = b.getAttribute("data-act-mision");
+          function buscarYabrir(){
+            var t = tareasActuales.find(function(x){ return String(x.id) === String(tid) || String(x.space_id) === String(tid); });
+            if (t) abrirDetalleTarea(t);
+          }
+          if (mid){
+            go("misiones"); abrirHiloMision(mid, false);
+            setTimeout(buscarYabrir, 600);
+          } else buscarYabrir();
+        });
+      });
     } else {
       titulo.innerHTML = 'Guardado en este teléfono<span class="local-tag">Solo este teléfono</span>';
       var local = feedLocal();
@@ -1415,6 +1685,7 @@
         : '<div class="card3d surface3d"><h2>Chat con Máximo</h2><p>Cuando el espejo esté encendido, aquí conversas con Máximo y le mandas fotos. Puedes escribir ya: tus mensajes quedan guardados en tu teléfono.</p></div>';
     }
     renderMisiones(); renderEquipo(); renderActividad(); renderAutorizaciones(); renderHistorial();
+    if (agenteHiloId) renderHiloAgente();
     actualizarEspejoTexto();
   }
 
