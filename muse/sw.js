@@ -1,8 +1,8 @@
-/* Command Center — service worker (PWA v8)
+/* Command Center — service worker (PWA v9)
    HTML: red primero (siempre la versión nueva con conexión), caché de respaldo sin conexión.
    Resto de la carcasa: stale-while-revalidate.
    La carcasa no guarda credenciales; los datos vivos vienen del espejo por HTTPS. */
-const CACHE = 'command-center-v8';
+const CACHE = 'command-center-v9';
 const SHELL = [
   './',
   './index.html',

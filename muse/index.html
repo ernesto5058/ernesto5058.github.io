@@ -51,7 +51,9 @@
   .pill{margin-left:auto;font-size:.9375rem;font-weight:700;padding:8px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:7px}
   .pill svg{width:10px;height:10px;flex:0 0 auto}
   .pill.on{color:#4ADE80;border-color:rgba(34,197,94,.55)}
-  .pill.off{color:#FBBF24;border-color:rgba(245,158,11,.55)}
+  .pill.off{color:#FCA5A5;border-color:rgba(239,68,68,.55)}
+  .pill.ambar{color:#FBBF24;border-color:rgba(245,158,11,.55)}
+  .salud-linea{max-width:640px;margin:6px auto 0;font-size:.875rem;color:var(--mut)}
   /* Presencia honesta de Máximo (desde heartbeat real) */
   .presencia{max-width:640px;margin:8px auto 0;display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--mut)}
   .presencia .punto{width:10px;height:10px;border-radius:50%;background:var(--gris);flex:0 0 auto}
@@ -276,6 +278,7 @@
     <span id="presencia-texto">Comprobando la fábrica…</span>
     <button class="refrescar pressable" id="btn-refrescar" type="button" aria-label="Actualizar ahora">↻</button>
   </div>
+  <div class="salud-linea" id="salud-linea" role="status">Sesión — · Motor — · Espejo —</div>
 </header>
 
 <main>
@@ -302,7 +305,7 @@
     <div class="grid2x2" aria-label="Accesos rápidos" style="margin-top:14px">
       <button class="tile surface3d pressable" id="tile-nueva-mision" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Escribir misión</b><span class="desc">Directo a la fábrica, con fotos si quieres.</span></button>
       <button class="tile surface3d pressable" data-go="misiones" type="button"><span class="ic-badge" style="background:var(--naranja)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></span><b>Misiones</b><span class="desc">Plan, ejecución, revisión y cierre.</span></button>
-      <button class="tile surface3d pressable" data-go="equipo" type="button"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Equipo</b><span class="desc">Los 9 puestos y su estado real.</span></button>
+      <button class="tile surface3d pressable" data-go="equipo" type="button"><span class="ic-badge" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Equipo</b><span class="desc" id="equipo-tile-desc">Los puestos de la fábrica y su estado real.</span></button>
       <button class="tile surface3d pressable" data-go="actividad" type="button"><span class="ic-badge dark" style="background:var(--amarillo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><b>Actividad</b><span class="desc">Tareas, relevos y eventos del equipo.</span></button>
     </div>
     <div class="card3d surface3d" id="install-banner">
@@ -345,7 +348,7 @@
 
   <!-- EQUIPO -->
   <section class="screen" id="scr-equipo" aria-label="Equipo">
-    <p class="honest-line" id="equipo-nota">Los 9 puestos de la fábrica y su estado real.</p>
+    <p class="honest-line" id="equipo-nota">Los puestos de la fábrica y su estado real.</p>
     <div id="team-groups"></div>
     <p class="small" style="margin-top:12px">Toca un puesto para ver qué hace y quién lo revisa.</p>
   </section>
@@ -386,14 +389,19 @@
       <div class="card3d surface3d">
         <h2 tabindex="-1">Espejo en vivo</h2>
         <p id="espejo-estado-texto">El espejo aún no está encendido. Cuando se despliegue, pega aquí su dirección y entra con tu usuario.</p>
-        <label class="campo" for="cfg-url">Dirección del espejo (URL)</label>
-        <input type="url" id="cfg-url" placeholder="https://command-center-espejo.maximo-puente.workers.dev" autocomplete="off">
-        <label class="campo" for="cfg-usuario">Usuario</label>
-        <input type="text" id="cfg-usuario" placeholder="ernesto" autocomplete="username">
-        <label class="campo" for="cfg-contrasena">Contraseña</label>
-        <input type="password" id="cfg-contrasena" placeholder="Tu contraseña del espejo" autocomplete="current-password">
-        <button class="big-btn pressable" id="btn-conectar" type="button">Guardar y conectar</button>
-        <button class="ghost pressable" id="btn-desconectar" type="button">Desconectar</button>
+        <div id="espejo-sesion" class="hidden">
+          <p class="status-ok" id="sesion-texto">Sesión activa</p>
+          <button class="ghost pressable" id="btn-desconectar" type="button">Desconectar</button>
+        </div>
+        <div id="espejo-form">
+          <label class="campo" for="cfg-url">Dirección del espejo (URL)</label>
+          <input type="url" id="cfg-url" placeholder="https://command-center-espejo.maximo-puente.workers.dev" autocomplete="off">
+          <label class="campo" for="cfg-usuario">Usuario</label>
+          <input type="text" id="cfg-usuario" placeholder="ernesto" autocomplete="username">
+          <label class="campo" for="cfg-contrasena">Contraseña</label>
+          <input type="password" id="cfg-contrasena" placeholder="Tu contraseña del espejo" autocomplete="current-password">
+          <button class="big-btn pressable" id="btn-conectar" type="button">Guardar y conectar</button>
+        </div>
         <p class="small" id="cfg-status" role="status"></p>
       </div>
     </div>
@@ -558,7 +566,8 @@
      Sin sesión guardada, la app comprueba /api/salud y pide conectarse: nunca dice «apagado» si el espejo responde. */
   var ESPEJO_API_URL = "https://command-center-espejo.maximo-puente.workers.dev";
 
-  var LS = { url:"espejo_url", token:"espejo_token", cola:"espejo_cola", checks:"musecc_checks",
+  var LS = { url:"espejo_url", token:"espejo_token", expira:"espejo_expira_en", emitido:"espejo_emitido_en",
+             cola:"espejo_cola", checks:"musecc_checks",
              feed:"musecc_feed", last:"musecc_last", reduce:"musecc_reduce", conectado:"espejo_conectado_una_vez" };
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
@@ -617,16 +626,73 @@
   var hiloMisionDatos = null;
   var misionesNuevas = {}; // id -> true (insignia «Nueva» hasta abrir)
 
+  /* ---------- sesión persistente ---------- */
+  var sesionVencidaFlag = false;
+  var ultimaCargaOk = 0; // hora de la última carga exitosa del estado
+  function sesionExpiraMs(){
+    var v = lsGet(LS.expira); if (!v) return null;
+    var t = new Date(v).getTime(); return isNaN(t) ? null : t;
+  }
+  function sesionVencida(){
+    var exp = sesionExpiraMs();
+    return !!token && exp !== null && exp <= Date.now();
+  }
+  function guardarSesion(j){
+    token = j.token; lsSet(LS.token, token);
+    lsSet(LS.emitido, new Date().toISOString());
+    if (j.expira_en) lsSet(LS.expira, j.expira_en); else lsDel(LS.expira);
+    sesionVencidaFlag = false;
+  }
+  function renovarSesion(){
+    if (!token || !apiUrl()) return Promise.resolve(false);
+    return fetch(apiUrl() + "/api/sesion/renovar", { method:"POST",
+      headers:{ "content-type":"application/json", "authorization":"Bearer " + token } })
+      .then(function(r){
+        if (!r.ok) return false; // 404 u otro: se conserva la sesión actual, sin romper nada
+        return r.json().then(function(j){
+          if (j && j.token){ guardarSesion(j); return true; }
+          return false;
+        }).catch(function(){ return false; });
+      })
+      .catch(function(){ return false; });
+  }
+  function quizasRenovar(){
+    var exp = sesionExpiraMs(); if (!token || exp === null) return;
+    var emitido = lsGet(LS.emitido);
+    var ini = emitido ? new Date(emitido).getTime() : null;
+    if (ini === null || isNaN(ini)) return;
+    var vida = exp - ini; if (vida <= 0) return;
+    if (exp - Date.now() < vida / 2) renovarSesion();
+  }
+  function marcarSesionVencida(){
+    token = ""; lsDel(LS.token); lsDel(LS.expira); lsDel(LS.emitido);
+    sesionVencidaFlag = true;
+    modo = apiUrl() ? "sin_sesion" : "apagado";
+    aplicarModo(); comprobarSalud();
+  }
   function apiFetch(ruta, opciones){
     opciones = opciones || {};
-    var cab = { "content-type":"application/json" };
-    if (token) cab["authorization"] = "Bearer " + token;
-    return fetch(apiUrl() + ruta, { method: opciones.method || "GET", headers: cab,
-      body: opciones.body ? JSON.stringify(opciones.body) : undefined })
-      .then(function(r){
-        if (r.status === 401){ token = ""; lsDel(LS.token); modo = apiUrl() ? "sin_sesion" : "apagado"; aplicarModo(); comprobarSalud(); throw new Error("Sesión caducada. Entra de nuevo en Más → Espejo en vivo."); }
-        return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
-      });
+    function intento(esReintento){
+      var cab = { "content-type":"application/json" };
+      if (token) cab["authorization"] = "Bearer " + token;
+      return fetch(apiUrl() + ruta, { method: opciones.method || "GET", headers: cab,
+        body: opciones.body ? JSON.stringify(opciones.body) : undefined })
+        .then(function(r){
+          if (r.status === 401){
+            if (!esReintento){
+              return renovarSesion().then(function(ok){
+                if (ok) return intento(true);
+                marcarSesionVencida();
+                throw new Error("Tu sesión venció, entra otra vez");
+              });
+            }
+            marcarSesionVencida();
+            throw new Error("Tu sesión venció, entra otra vez");
+          }
+          return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
+        });
+    }
+    return intento(false);
   }
 
   /* ---------- utilidades ---------- */
@@ -649,6 +715,37 @@
   var ESTADOS_TAREA = { pendiente:"Pendiente", en_curso:"En curso", en_revision:"En revisión", hecha:"Hecha", relevada:"Relevada" };
 
   /* ---------- presencia honesta ---------- */
+  function motorRetrasado(){
+    var hb = datos && datos.heartbeat;
+    if (!hb || !hb.ultima_revision) return false;
+    if (hb.atrasado) return true;
+    return (Date.now() - new Date(hb.ultima_revision).getTime()) > 10 * 60 * 1000;
+  }
+  function estadoPill(){
+    if (!navigator.onLine) return { texto:"Sin conexión", clase:"off" };
+    if (modo === "error" || saludOk === false) return { texto:"Sin conexión", clase:"off" };
+    if (modo === "conectado" && motorRetrasado()) return { texto:"Motor retrasado", clase:"ambar" };
+    if (modo === "conectado") return { texto:"En línea", clase:"on" };
+    if (modo === "sin_sesion") return { texto: sesionVencidaFlag ? "Sesión vencida" : "Sin sesión", clase:"ambar" };
+    if (modo === "apagado") return { texto:"Sin conexión", clase:"off" };
+    return { texto:"Conectando…", clase:"ambar" };
+  }
+  function renderPill(){
+    var p = estadoPill();
+    pill.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>' + p.texto;
+    pill.className = "pill " + p.clase;
+  }
+  function renderSalud(){
+    var el = document.getElementById("salud-linea"); if (!el) return;
+    var sesion = !token ? "Sin sesión" : (sesionVencida() || sesionVencidaFlag ? "Sesión vencida" : "Sesión activa");
+    var hb = datos && datos.heartbeat;
+    var motor = hb && hb.ultima_revision ? "Motor " + hace(hb.ultima_revision) : "Motor —";
+    var espejo;
+    if (datos && datos.ultima_sincronizacion) espejo = "Espejo " + hace(datos.ultima_sincronizacion);
+    else if (ultimaCargaOk) espejo = "Espejo cargado " + hace(new Date(ultimaCargaOk).toISOString());
+    else espejo = "Espejo —";
+    el.textContent = sesion + " · " + motor + " · " + espejo;
+  }
   function renderPresencia(){
     var el = document.getElementById("presencia"), txt = document.getElementById("presencia-texto");
     el.className = "presencia";
@@ -689,17 +786,37 @@
     document.getElementById("btn-nueva-mision").disabled = apagado;
     document.getElementById("nueva-mision-aviso").classList.toggle("hidden", !apagado);
     document.getElementById("composer-texto").disabled = false; // sin conexión se puede escribir (cola local)
-    renderPresencia(); renderTodo();
+    renderPresencia(); renderPill(); renderSalud(); renderTodo();
   }
 
-  /* ---------- sondeo 10 s ---------- */
+  /* ---------- sondeo 10 s (3 s mientras se espera respuesta de Máximo) ---------- */
   var sondeoTimer = null;
+  var esperaRespuesta = false;
+  var ultimoEnvioEn = 0;
+  function hayRespuestaNuevaDeMaximo(){
+    var listas = [];
+    if (datos && datos.mensajes_general) listas.push(datos.mensajes_general);
+    if (hiloMisionDatos && hiloMisionDatos.mensajes) listas.push(hiloMisionDatos.mensajes);
+    for (var i = 0; i < listas.length; i++){
+      var ms = listas[i];
+      for (var k = 0; k < ms.length; k++){
+        var m = ms[k];
+        if (m.autor === "maximo" && m.creado_en && new Date(m.creado_en).getTime() > ultimoEnvioEn) return true;
+      }
+    }
+    return false;
+  }
+  function ajustarSondeo(){
+    if (esperaRespuesta && (hayRespuestaNuevaDeMaximo() || Date.now() - ultimoEnvioEn > 10 * 60 * 1000)) esperaRespuesta = false;
+    arrancarSondeo();
+  }
   function cargarEstado(){
     if (!apiUrl()){ modo = "apagado"; aplicarModo(); return Promise.resolve(); }
     if (!token){ modo = "sin_sesion"; aplicarModo(); comprobarSalud(); return Promise.resolve(); }
     return apiFetch("/api/estado").then(function(j){
       var primeraVez = modo !== "conectado" && !lsGet(LS.conectado);
-      datos = j; modo = "conectado";
+      datos = j; modo = "conectado"; ultimaCargaOk = Date.now();
+      quizasRenovar(); ajustarSondeo();
       if (primeraVez){ lsSet(LS.conectado, "1"); document.getElementById("banner-espejo-conectado").classList.remove("hidden");
         setTimeout(function(){ document.getElementById("banner-espejo-conectado").classList.add("hidden"); }, 6000); }
       aplicarModo();
@@ -712,12 +829,13 @@
   }
   function arrancarSondeo(){
     if (sondeoTimer) clearInterval(sondeoTimer);
-    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, 10000);
+    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, esperaRespuesta ? 3000 : 10000);
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) cargarEstado(); });
   document.getElementById("btn-refrescar").addEventListener("click", cargarEstado);
   document.getElementById("btn-ir-conectar").addEventListener("click", function(){
     openMas("espejo", false);
+    if (token && !sesionVencida()) return; // sesión activa: no pedir contraseña
     var u = document.getElementById("cfg-usuario");
     if (!u.value.trim()) u.value = "ernesto";
     setTimeout(function(){ document.getElementById("cfg-contrasena").focus(); }, 350);
@@ -725,14 +843,13 @@
   document.getElementById("btn-reintentar-espejo").addEventListener("click", function(){
     saludOk = null; aplicarModo(); comprobarSalud(); cargarEstado();
   });
-  setInterval(renderPresencia, 30000);
+  setInterval(function(){ renderPresencia(); renderPill(); renderSalud(); }, 30000);
 
   /* ---------- conexión / red ---------- */
   var pill = document.getElementById("net-pill");
   function net(){
     var on = navigator.onLine;
-    pill.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>' + (on ? "En línea" : "Sin conexión");
-    pill.className = "pill " + (on ? "on" : "off");
+    renderPill(); renderSalud();
     document.getElementById("banner-sin-conexion").classList.toggle("hidden", on);
     if (on){ vaciarCola(); cargarEstado(); }
     renderAutorizaciones();
@@ -948,7 +1065,9 @@
         payload:{ mision_id: misionId, texto: texto, foto_ids: ids } } });
     }).then(function(){
       textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar();
-      estadoEl.textContent = ""; cargarEstado();
+      estadoEl.textContent = "";
+      esperaRespuesta = true; ultimoEnvioEn = Date.now(); arrancarSondeo();
+      cargarEstado();
     }).catch(function(e){
       if (!navigator.onLine){
         fotos.forEach(function(f){ if (f.estado !== "enviada") f.estado = "espera"; });
@@ -1019,7 +1138,8 @@
     if (m.estado_local === "guardado") return '<div class="indicador">Guardado en tu teléfono · Se enviará al volver la conexión</div>';
     if (m.estado === "visto") return '<div class="indicador visto">✓✓ Visto por Máximo · ' + hora(m.visto_en || m.creado_en) + '</div>';
     if (m.estado === "respondido") return '<div class="indicador visto">✓✓ ' + hora(m.creado_en) + '</div>';
-    return '<div class="indicador">✓ Enviado · En cola de revisión</div>';
+    if (motorRetrasado()) return '<div class="indicador">✓ Enviado · el motor está retrasado, respuesta en cuanto se recupere</div>';
+    return '<div class="indicador">✓ Enviado · Máximo responde en minutos</div>';
   }
   function burbujaHTML(m){
     var yo = m.autor === "ernesto";
@@ -1140,7 +1260,7 @@
     }).catch(function(e){ if (!silencioso) document.getElementById("hilo-mision-meta").textContent = e.message; });
   }
 
-  /* ---------- render: equipo (9 puestos) ---------- */
+  /* ---------- render: equipo (puestos reales del estado) ---------- */
   function icon(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
   var PUESTOS = [
     { id:"maximo", grupo:"Mando", name:"Máximo", color:"#60A5FA", color2:"#1D4ED8", full:true, icon:icon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'), role:"Coordinador: recibe la misión, la divide en tareas, reparte el trabajo y consolida el resultado con evidencia.", review:"Revisor y Auditor verifican el cierre y la evidencia." },
@@ -1155,9 +1275,12 @@
   ];
   function renderEquipo(){
     var enVivo = modo === "conectado" && datos && datos.agentes && datos.agentes.length;
+    var nPuestos = enVivo ? datos.agentes.length : PUESTOS.length;
     document.getElementById("equipo-nota").textContent = enVivo
-      ? "Los 9 puestos con su estado real, actualizado cada ~10 s."
+      ? "Los " + nPuestos + " puestos con su estado real, actualizado cada ~10 s."
       : "Descripción de puestos · Estado en vivo no disponible";
+    var tileDesc = document.getElementById("equipo-tile-desc");
+    if (tileDesc) tileDesc.textContent = "Los " + nPuestos + " puestos y su estado real.";
     var porId = {};
     if (enVivo) datos.agentes.forEach(function(a){ porId[a.id] = a; });
     var grupos = ["Mando","Producción","Control","Respaldo"];
@@ -1333,14 +1456,27 @@
   }, { passive:true });
 
   /* ---------- configuración del espejo ---------- */
+  function renderSesionUI(){
+    var haySesion = !!token && !sesionVencida();
+    document.getElementById("espejo-sesion").classList.toggle("hidden", !haySesion);
+    document.getElementById("espejo-form").classList.toggle("hidden", haySesion);
+    if (haySesion){
+      var exp = sesionExpiraMs();
+      document.getElementById("sesion-texto").textContent = "Sesión activa" +
+        (exp !== null ? " · Vence el " + new Date(exp).toLocaleDateString("es", { day:"numeric", month:"short", year:"numeric" }) : "");
+    } else if (sesionVencidaFlag){
+      document.getElementById("cfg-status").textContent = "Tu sesión venció, entra otra vez";
+    }
+  }
   function actualizarEspejoTexto(){
     var t = document.getElementById("espejo-estado-texto");
     if (modo === "conectado") t.textContent = "Espejo conectado · Última sincronización con la fábrica: " + hace(datos.ultima_sincronizacion) + ".";
-    else if (modo === "sin_sesion") t.textContent = saludOk === true ? "Tu espejo está encendido ✓. Entra con tu usuario y contraseña para conectar." : "Dirección lista. Entra con tu usuario y contraseña para conectar.";
+    else if (modo === "sin_sesion") t.textContent = sesionVencidaFlag ? "Tu sesión venció, entra otra vez." : (saludOk === true ? "Tu espejo está encendido ✓. Entra con tu usuario y contraseña para conectar." : "Dirección lista. Entra con tu usuario y contraseña para conectar.");
     else if (modo === "error") t.textContent = "La dirección no responde. Revisa la URL o tu conexión.";
     else t.textContent = "El espejo aún no está encendido. Cuando se despliegue, pega aquí su dirección y entra con tu usuario.";
     var urlEl = document.getElementById("cfg-url");
     if (document.activeElement !== urlEl) urlEl.value = apiUrl();
+    renderSesionUI();
   }
   document.getElementById("btn-conectar").addEventListener("click", function(){
     var url = document.getElementById("cfg-url").value.trim().replace(/\/$/, "");
@@ -1354,7 +1490,7 @@
       body: JSON.stringify({ usuario: usuario, contrasena: contrasena }) })
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "No se pudo entrar."); return j; }); })
       .then(function(j){
-        token = j.token; lsSet(LS.token, token);
+        guardarSesion(j);
         document.getElementById("cfg-contrasena").value = "";
         estadoEl.textContent = "Conectado ✓";
         return cargarEstado().then(function(){ vaciarCola(); });
@@ -1362,7 +1498,8 @@
       .catch(function(e){ estadoEl.textContent = e.message; });
   });
   document.getElementById("btn-desconectar").addEventListener("click", function(){
-    token = ""; lsDel(LS.token); lsDel(LS.url); datos = null; modo = "apagado";
+    token = ""; lsDel(LS.token); lsDel(LS.expira); lsDel(LS.emitido); lsDel(LS.url); datos = null; modo = "apagado";
+    sesionVencidaFlag = false;
     document.getElementById("cfg-status").textContent = "Desconectado. La carcasa sigue funcionando sin datos.";
     aplicarModo();
   });
