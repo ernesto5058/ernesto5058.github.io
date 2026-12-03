@@ -1,8 +1,8 @@
-/* Command Center — service worker (PWA v10)
+/* Muse Web — service worker (PWA v11)
    HTML: red primero (siempre la versión nueva con conexión), caché de respaldo sin conexión.
    Resto de la carcasa: stale-while-revalidate.
    La carcasa no guarda credenciales; los datos vivos vienen del espejo por HTTPS. */
-const CACHE = 'command-center-v10';
+const CACHE = 'command-center-v11';
 const SHELL = [
   './',
   './index.html',

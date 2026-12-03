@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muse Web — Fábrica de Ernesto</title>
+<!-- Muse Web v11 (2026-12-03): carcasa robusta para iPhone XR y app instalada — viewport real con visualViewport, scroll interno, barra inferior pegada al borde con safe-area, botón central de Equipo destacado y badges con datos reales. De la mano con el Command Center. -->
 <meta name="description" content="Muse Web: la fábrica multiagente de Ernesto en su iPhone. Chat con Máximo, misiones, tareas, equipo, actividad, autorizaciones e historial, en vivo.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,18 +27,23 @@
     --hh:76px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:100%;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain;scroll-padding-top:calc(var(--hh) + 10px)}
+  html{font-size:100%;-webkit-text-size-adjust:100%;height:100%}
   html,body{margin:0;padding:0;color:var(--txt);
     font-family:-apple-system,"SF Pro",system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     font-size:1.0625rem;line-height:1.45}
-  body{background:radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%), var(--bg);min-height:100dvh;overscroll-behavior-y:contain}
+  /* Carcasa v11 (misma estructura que el Command Center): llena exactamente el viewport
+     visible — --vvh lo fija JS desde visualViewport (teclado y barras de Safari incluidos) —
+     columna flex: encabezado fijo, contenido con scroll interno, barra pegada al borde real. */
+  body{position:fixed;top:0;left:0;right:0;height:100dvh;height:var(--vvh,100dvh);
+    display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;
+    background:radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%), var(--bg)}
   body[data-tab="misiones"]{--bg-glow:#241708}
   body[data-tab="equipo"]{--bg-glow:#0A2417}
   body[data-tab="actividad"]{--bg-glow:#262006}
   body[data-tab="mas"]{--bg-glow:#1E0F33}
-  body.sheet-open{overflow:hidden}
+  body.sheet-open main{overflow:hidden}
   :focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:8px}
-  header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.97);
+  header{flex:0 0 auto;position:relative;z-index:20;background:rgba(11,16,32,.97);
     border-bottom:1px solid var(--line);
     padding:calc(var(--safe-t) + 10px) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
   .hrow{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto}
@@ -60,7 +66,9 @@
   .presencia.ok .punto{background:var(--verde)}
   .presencia.tarde .punto{background:var(--amarillo)}
   .presencia .refrescar{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--txt);font-size:1.1rem;cursor:pointer}
-  main{padding-top:14px;padding-bottom:calc(190px + var(--safe-b));
+  main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;scroll-padding-top:10px;
+    padding-top:14px;padding-bottom:18px;
     padding-left:max(14px,var(--safe-l));padding-right:max(14px,var(--safe-r));
     max-width:640px;margin:0 auto;width:100%}
   .screen{display:none}
@@ -137,7 +145,7 @@
   .foto-error button{min-height:44px;border:1px solid var(--rojo);background:transparent;color:#FCA5A5;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;margin-left:8px;font-family:inherit}
   .pastilla-nuevos{position:sticky;bottom:8px;align-self:center;background:var(--azul);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);min-height:48px;font-family:inherit;z-index:5}
   /* Compositor */
-  .composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-b));z-index:16;width:min(640px,calc(100% - 28px));
+  .composer{flex:0 0 auto;position:relative;z-index:16;width:min(640px,calc(100% - 28px));margin:8px auto;
     background:rgba(22,30,54,.98);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
   .composer .fila{display:flex;gap:8px;align-items:flex-end}
   .btn-adjuntar{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--txt);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -171,7 +179,7 @@
   .tarea-fila .info{flex:1}
   .tarea-fila .puesto{color:var(--mut);font-size:.875rem}
   /* Equipo */
-  .group-head{position:sticky;top:var(--hh);z-index:5;background:rgba(11,16,32,.97);padding:10px 2px 8px;margin:14px 0 10px}
+  .group-head{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.97);padding:10px 2px 8px;margin:14px 0 10px}
   .group-head h3{font-size:1.125rem;font-weight:800;margin:0}
   .group-head p{font-size:.9375rem;color:var(--mut);margin:2px 0 0}
   .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -189,7 +197,7 @@
   /* Hojas inferiores */
   .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
   .sheet-backdrop.open{opacity:1;pointer-events:auto}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;max-height:calc(var(--vvh,100dvh) * .92);overflow-y:auto;overscroll-behavior:contain;
     background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-bottom:none;
     border-radius:24px 24px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);
     padding:14px max(18px,var(--safe-r)) calc(20px + var(--safe-b)) max(18px,var(--safe-l));
@@ -247,13 +255,25 @@
   .privacy-list svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
   .aut-card{padding:16px;margin-bottom:12px}
   .aut-card .hash{font-family:ui-monospace,Menlo,monospace;font-size:.875rem;color:var(--mut)}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(22,30,54,.97);border-top:1px solid var(--line);
-    padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
-  .nav-inner{position:relative;display:flex;max-width:640px;margin:0 auto}
+  nav{flex:0 0 auto;position:relative;z-index:20;background:rgba(22,30,54,.97);border-top:1px solid var(--line);
+    padding-top:10px;padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
+  .nav-inner{position:relative;display:flex;align-items:flex-end;max-width:640px;margin:0 auto}
   .nav-pill{position:absolute;top:8px;bottom:8px;border-radius:14px;transition:transform .2s ease-out;pointer-events:none}
-  nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 1px 8px;font-size:.9375rem;font-weight:600;font-family:inherit;cursor:pointer;min-height:62px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 1px 8px;font-size:.9375rem;font-weight:600;font-family:inherit;cursor:pointer;min-height:62px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
   nav button svg{width:24px;height:24px}
   nav button.sel{color:var(--txt);font-weight:800}
+  /* Botón central de Equipo destacado, como en el Command Center */
+  .nav-centro-wrap{position:relative;display:block}
+  .nav-centro{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;color:#fff;
+    background:linear-gradient(160deg,#2DD4BF,#22C55E 45%,#7C3AED);
+    box-shadow:0 6px 18px rgba(34,197,94,.45), inset 0 2px 0 rgba(255,255,255,.35);
+    margin-top:-38px;border:2px solid rgba(255,255,255,.25)}
+  .nav-centro svg{width:27px;height:27px}
+  nav button.sel .nav-centro{border-color:#4ADE80;box-shadow:0 6px 22px rgba(34,197,94,.65), 0 0 0 3px rgba(74,222,128,.35), inset 0 2px 0 rgba(255,255,255,.35)}
+  .nav-badge{position:absolute;top:-2px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+    background:var(--naranja);color:#fff;font-size:.75rem;font-weight:800;line-height:20px;text-align:center;
+    border:2px solid rgba(22,30,54,.97);z-index:2}
+  .nav-badge.verde{background:var(--verde);color:#06230F;top:-4px;right:-6px}
   .hidden{display:none!important}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -283,7 +303,7 @@
   <div class="salud-linea" id="salud-linea" role="status">Sesión — · Motor — · Espejo —</div>
 </header>
 
-<main>
+<main id="scroll">
   <div class="banner-ambar hidden" id="banner-espejo-apagado" role="status">
     <b>Espejo aún no encendido · Estás viendo la carcasa. Tus misiones reales están en Muse.</b>
     <a href="https://muse.ai" target="_blank" rel="noopener">Abrir Muse</a>
@@ -608,8 +628,8 @@
   <div class="nav-inner">
     <div class="nav-pill" id="nav-pill" aria-hidden="true"></div>
     <button data-go="chat" class="sel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Chat</button>
-    <button data-go="misiones" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Misiones</button>
-    <button data-go="equipo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipo</button>
+    <button data-go="misiones" type="button"><span class="nav-badge hidden" id="badge-misiones" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Misiones</button>
+    <button data-go="equipo" type="button"><span class="nav-centro-wrap"><span class="nav-centro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-badge verde hidden" id="badge-equipo" aria-hidden="true"></span></span>Equipo</button>
     <button data-go="actividad" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Actividad</button>
     <button data-go="mas" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
   </div>
@@ -634,9 +654,29 @@
   var pillEl = document.getElementById("nav-pill");
   var header = document.getElementById("app-header");
   var current = "chat";
-  var scrollPos = {}, seenTabs = {};
+  var scrollPos = {}, seenTabs = {}, posVistaLista = {};
+  var scroller = document.getElementById("scroll");
+  var estabaAbajo = true;
 
   function measureHeader(){ document.documentElement.style.setProperty("--hh", header.offsetHeight + "px"); }
+  /* Altura real visible: visualViewport incluye teclado y barras de Safari.
+     La carcasa (body fixed) usa --vvh para que la barra quede pegada al borde real. */
+  function fijarAltura(){
+    if (window.visualViewport){
+      document.documentElement.style.setProperty("--vvh", window.visualViewport.height + "px");
+    }
+    if (estabaAbajo){
+      requestAnimationFrame(function(){ scroller.scrollTop = scroller.scrollHeight; });
+    }
+  }
+  function cercaDelFinal(){
+    return (scroller.scrollTop + scroller.clientHeight) > (scroller.scrollHeight - 240);
+  }
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", fijarAltura);
+    window.visualViewport.addEventListener("scroll", fijarAltura);
+  }
+  fijarAltura();
   function movePill(name){
     var idx = navOrder.indexOf(name); if (idx < 0) return;
     var w = pillEl.parentElement.clientWidth / navOrder.length;
@@ -650,7 +690,7 @@
     document.getElementById("composer").classList.toggle("hidden", !(enChat || enHilo));
   }
   function go(name){
-    scrollPos[current] = window.scrollY;
+    scrollPos[current] = scroller.scrollTop;
     current = name;
     document.body.setAttribute("data-tab", name);
     Object.keys(screens).forEach(function(k){ document.getElementById(screens[k]).classList.toggle("active", k===name); });
@@ -658,11 +698,11 @@
     movePill(name); composerVisible();
     var y = seenTabs[name] ? (scrollPos[name] || 0) : 0;
     seenTabs[name] = true;
-    requestAnimationFrame(function(){ window.scrollTo(0, y); measureHeader(); });
+    requestAnimationFrame(function(){ scroller.scrollTop = y; estabaAbajo = cercaDelFinal(); measureHeader(); });
   }
-  window.addEventListener("scroll", function(){ scrollPos[current] = window.scrollY; }, { passive:true });
+  scroller.addEventListener("scroll", function(){ scrollPos[current] = scroller.scrollTop; estabaAbajo = cercaDelFinal(); }, { passive:true });
   document.querySelectorAll("[data-go]").forEach(function(el){ el.addEventListener("click", function(){ go(el.getAttribute("data-go")); }); });
-  window.addEventListener("resize", function(){ movePill(current); measureHeader(); });
+  window.addEventListener("resize", function(){ movePill(current); measureHeader(); fijarAltura(); });
   window.addEventListener("load", function(){ movePill(current); measureHeader(); });
 
   /* ---------- estado del espejo ---------- */
@@ -1259,8 +1299,8 @@
   }
   function renderHilo(contenedorId, mensajes, pastillaId){
     var c = document.getElementById(contenedorId);
-    var cercaDelFinal = (window.innerHeight + window.scrollY) > (document.body.scrollHeight - 240);
     var antes = c.children.length;
+    var alFinal = antes === 0 || cercaDelFinal();
     c.innerHTML = mensajes.map(burbujaHTML).join("");
     c.querySelectorAll("[data-foto]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -1273,17 +1313,17 @@
       });
     });
     var pastilla = document.getElementById(pastillaId);
-    if (mensajes.length > antes && !cercaDelFinal && antes > 0){
+    if (mensajes.length > antes && !alFinal && antes > 0){
       pastilla.textContent = (mensajes.length - antes) + " mensajes nuevos ↓";
       pastilla.classList.remove("hidden");
-    } else if (cercaDelFinal){
+    } else if (alFinal){
       pastilla.classList.add("hidden");
-      window.scrollTo(0, document.body.scrollHeight);
+      scroller.scrollTop = scroller.scrollHeight;
     }
   }
   ["pastilla-nuevos-general","pastilla-nuevos-mision"].forEach(function(id){
     document.getElementById(id).addEventListener("click", function(){
-      window.scrollTo(0, document.body.scrollHeight); this.classList.add("hidden");
+      scroller.scrollTop = scroller.scrollHeight; this.classList.add("hidden");
     });
   });
 
@@ -1320,6 +1360,8 @@
     document.getElementById("mision-hilo-vista").classList.remove("hidden");
     document.getElementById("banner-mision-enviada").classList.toggle("hidden", !recienEnviada);
     composerVisible();
+    posVistaLista.misiones = scroller.scrollTop;
+    scroller.scrollTop = 0;
     cargarHiloMision(id, false);
   }
   document.getElementById("btn-volver-misiones").addEventListener("click", function(){
@@ -1327,6 +1369,7 @@
     document.getElementById("mision-hilo-vista").classList.add("hidden");
     document.getElementById("misiones-lista-vista").classList.remove("hidden");
     composerVisible(); renderMisiones();
+    scroller.scrollTop = posVistaLista.misiones || 0;
   });
   function cargarHiloMision(id, silencioso){
     if (modo !== "conectado") return Promise.resolve();
@@ -1472,14 +1515,16 @@
     document.getElementById("equipo-lista-vista").classList.add("hidden");
     document.getElementById("agente-hilo-vista").classList.remove("hidden");
     document.getElementById("agente-status").textContent = "";
+    posVistaLista.equipo = scroller.scrollTop;
     renderHiloAgente();
-    window.scrollTo(0, 0);
+    scroller.scrollTop = 0;
   }
   document.getElementById("btn-volver-equipo").addEventListener("click", function(){
     agenteHiloId = null;
     document.getElementById("agente-hilo-vista").classList.add("hidden");
     document.getElementById("equipo-lista-vista").classList.remove("hidden");
     renderEquipo();
+    scroller.scrollTop = posVistaLista.equipo || 0;
   });
   document.getElementById("btn-hablar-agente").addEventListener("click", function(){
     if (!agenteSheetId) return;
@@ -1510,7 +1555,7 @@
       });
   });
   document.getElementById("pastilla-nuevos-agente").addEventListener("click", function(){
-    window.scrollTo(0, document.body.scrollHeight); this.classList.add("hidden");
+    scroller.scrollTop = scroller.scrollHeight; this.classList.add("hidden");
   });
 
   /* ---------- render: equipo (puestos reales del estado) ---------- */
@@ -1675,6 +1720,22 @@
     });
   }
 
+  /* Badges de la barra, solo con datos reales del espejo (como en el Command Center):
+     Misiones = misiones en revisión + autorizaciones pendientes de tu decisión.
+     Equipo = puestos trabajando ahora mismo. Sin datos o en cero: no se muestra nada. */
+  function actualizarBadges(){
+    var bm = document.getElementById("badge-misiones");
+    var be = document.getElementById("badge-equipo");
+    if (modo !== "conectado" || !datos){ bm.classList.add("hidden"); be.classList.add("hidden"); return; }
+    var atencion = (datos.misiones || []).filter(function(m){ return m.estado === "en_revision"; }).length +
+      (datos.autorizaciones || []).filter(function(a){ return a.estado === "pendiente" && !a.decision_pendiente; }).length;
+    var trabajando = (datos.agentes || []).filter(function(a){ return a.estado === "ocupado"; }).length;
+    bm.textContent = atencion > 99 ? "99+" : String(atencion);
+    bm.classList.toggle("hidden", atencion === 0);
+    be.textContent = trabajando > 99 ? "99+" : String(trabajando);
+    be.classList.toggle("hidden", trabajando === 0);
+  }
+
   function renderTodo(){
     if (modo === "conectado" && datos){
       var mensajes = (datos.mensajes_general || []).concat(mensajesEnCola(null));
@@ -1686,6 +1747,7 @@
     }
     renderMisiones(); renderEquipo(); renderActividad(); renderAutorizaciones(); renderHistorial();
     if (agenteHiloId) renderHiloAgente();
+    actualizarBadges();
     actualizarEspejoTexto();
   }
 
