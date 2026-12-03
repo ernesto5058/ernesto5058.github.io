@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muse Web — Fábrica de Ernesto</title>
-<!-- Muse Web v11 (2026-12-03): carcasa robusta para iPhone XR y app instalada — viewport real con visualViewport, scroll interno, barra inferior pegada al borde con safe-area, botón central de Equipo destacado y badges con datos reales. De la mano con el Command Center. -->
+<!-- Muse Web v12 (2026-12-03): corrección por capturas reales del XR — la carcasa sigue visualViewport.height + offsetTop (sin franja muerta con el teclado), barra de pestañas oculta con teclado abierto, envío con eco local inmediato y sondeo de 2 s hasta que llega la respuesta. -->
 <meta name="description" content="Muse Web: la fábrica multiagente de Ernesto en su iPhone. Chat con Máximo, misiones, tareas, equipo, actividad, autorizaciones e historial, en vivo.">
 <meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,14 +27,14 @@
     --hh:76px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:100%;-webkit-text-size-adjust:100%;height:100%}
+  html{font-size:100%;-webkit-text-size-adjust:100%;height:100%;background:#0B1020}
   html,body{margin:0;padding:0;color:var(--txt);
     font-family:-apple-system,"SF Pro",system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     font-size:1.0625rem;line-height:1.45}
-  /* Carcasa v11 (misma estructura que el Command Center): llena exactamente el viewport
-     visible — --vvh lo fija JS desde visualViewport (teclado y barras de Safari incluidos) —
-     columna flex: encabezado fijo, contenido con scroll interno, barra pegada al borde real. */
-  body{position:fixed;top:0;left:0;right:0;height:100dvh;height:var(--vvh,100dvh);
+  /* Carcasa v12: ocupa exactamente el viewport visible — JS fija --vvt (visualViewport.offsetTop)
+     y --vvh (visualViewport.height) para que con el teclado abierto la columna se encoga y se
+     desplace con la zona visible: sin franja muerta entre la barra y el teclado. */
+  body{position:fixed;top:var(--vvt,0px);left:0;right:0;height:100dvh;height:var(--vvh,100dvh);
     display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;
     background:radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%), var(--bg)}
   body[data-tab="misiones"]{--bg-glow:#241708}
@@ -42,6 +42,12 @@
   body[data-tab="actividad"]{--bg-glow:#262006}
   body[data-tab="mas"]{--bg-glow:#1E0F33}
   body.sheet-open main{overflow:hidden}
+  /* Teclado abierto (v12): la barra de pestañas se oculta, el compositor queda pegado
+     justo encima del teclado (margen inferior 0) y el encabezado se compacta. */
+  body.teclado-abierto nav{display:none}
+  body.teclado-abierto .composer{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+  body.teclado-abierto .presencia,body.teclado-abierto .salud-linea,body.teclado-abierto .sub{display:none}
+  body.teclado-abierto header{padding-bottom:6px}
   :focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:8px}
   header{flex:0 0 auto;position:relative;z-index:20;background:rgba(11,16,32,.97);
     border-bottom:1px solid var(--line);
@@ -67,7 +73,7 @@
   .presencia.tarde .punto{background:var(--amarillo)}
   .presencia .refrescar{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--txt);font-size:1.1rem;cursor:pointer}
   main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    overscroll-behavior:contain;scroll-padding-top:10px;
+    overscroll-behavior:contain;scroll-padding-top:10px;scroll-padding-bottom:14px;
     padding-top:14px;padding-bottom:18px;
     padding-left:max(14px,var(--safe-l));padding-right:max(14px,var(--safe-r));
     max-width:640px;margin:0 auto;width:100%}
@@ -158,6 +164,9 @@
   .bandeja .quitar{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:none;background:#111827;color:#fff;cursor:pointer;font-size:.9rem}
   .bandeja .contador{font-size:.8125rem;color:var(--mut);align-self:center;white-space:nowrap}
   .composer .ayuda{font-size:.8125rem;color:var(--mut);margin:6px 2px 0}
+  #composer-status{margin:6px 2px 0}
+  #composer-status:empty{display:none}
+  .indicador button{min-height:36px;border:1px solid var(--rojo);background:transparent;color:#FCA5A5;border-radius:9px;padding:4px 10px;font-weight:700;cursor:pointer;font-family:inherit;margin-left:6px}
   /* Misiones */
   .mision-card{width:100%;text-align:left;color:var(--txt);font-family:inherit;cursor:pointer;padding:16px;margin-bottom:12px}
   .mision-card h3{margin:0 0 4px;font-size:1.0625rem}
@@ -197,7 +206,7 @@
   /* Hojas inferiores */
   .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
   .sheet-backdrop.open{opacity:1;pointer-events:auto}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;max-height:calc(var(--vvh,100dvh) * .92);overflow-y:auto;overscroll-behavior:contain;
+  .sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:41;max-height:92dvh;max-height:calc(var(--vvh,100dvh) * .92);overflow-y:auto;overscroll-behavior:contain;
     background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-bottom:none;
     border-radius:24px 24px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);
     padding:14px max(18px,var(--safe-r)) calc(20px + var(--safe-b)) max(18px,var(--safe-l));
@@ -321,7 +330,7 @@
 
   <!-- CHAT -->
   <section class="screen active" id="scr-chat" aria-label="Chat con Máximo">
-    <p class="honest-line">Máximo revisa cada ~3 min. No es un chat instantáneo.</p>
+    <p class="honest-line">Máximo responde en este hilo. Su respuesta aparece aquí en cuanto llega, sin refrescar.</p>
     <div class="hilo" id="hilo-general" aria-live="polite"></div>
     <button class="pastilla-nuevos hidden" id="pastilla-nuevos-general" type="button">Mensajes nuevos ↓</button>
     <div class="grid2x2" aria-label="Accesos rápidos" style="margin-top:14px">
@@ -659,15 +668,27 @@
   var estabaAbajo = true;
 
   function measureHeader(){ document.documentElement.style.setProperty("--hh", header.offsetHeight + "px"); }
-  /* Altura real visible: visualViewport incluye teclado y barras de Safari.
-     La carcasa (body fixed) usa --vvh para que la barra quede pegada al borde real. */
+  /* v12: la carcasa sigue el viewport visible completo (offsetTop + height). En iOS, al abrir
+     el teclado el viewport visual se desplaza (offsetTop > 0) y se encoge: sin el offset, el
+     body quedaba anclado arriba y aparecía la franja negra entre la barra y el teclado. */
+  function calcularTeclado(innerH, vvH, vvTop){ return Math.max(0, Math.round(innerH - vvH - vvTop)); }
+  var tecladoAbierto = false;
+  function irAlFinal(){ requestAnimationFrame(function(){ scroller.scrollTop = scroller.scrollHeight; }); }
   function fijarAltura(){
-    if (window.visualViewport){
-      document.documentElement.style.setProperty("--vvh", window.visualViewport.height + "px");
+    var vv = window.visualViewport;
+    if (vv){
+      var kb = calcularTeclado(window.innerHeight, vv.height, vv.offsetTop);
+      document.documentElement.style.setProperty("--vvh", vv.height + "px");
+      document.documentElement.style.setProperty("--vvt", vv.offsetTop + "px");
+      document.documentElement.style.setProperty("--kb", kb + "px");
+      var abierto = kb > 120;
+      if (abierto !== tecladoAbierto){
+        tecladoAbierto = abierto;
+        document.body.classList.toggle("teclado-abierto", abierto);
+        measureHeader();
+      }
     }
-    if (estabaAbajo){
-      requestAnimationFrame(function(){ scroller.scrollTop = scroller.scrollHeight; });
-    }
+    if (estabaAbajo || tecladoAbierto) irAlFinal();
   }
   function cercaDelFinal(){
     return (scroller.scrollTop + scroller.clientHeight) > (scroller.scrollHeight - 240);
@@ -677,6 +698,10 @@
     window.visualViewport.addEventListener("scroll", fijarAltura);
   }
   fijarAltura();
+  document.getElementById("composer-texto").addEventListener("focus", function(){
+    setTimeout(fijarAltura, 60); setTimeout(fijarAltura, 350); setTimeout(irAlFinal, 380);
+  });
+  document.getElementById("composer-texto").addEventListener("blur", function(){ setTimeout(fijarAltura, 60); });
   function movePill(name){
     var idx = navOrder.indexOf(name); if (idx < 0) return;
     var w = pillEl.parentElement.clientWidth / navOrder.length;
@@ -915,6 +940,7 @@
   /* ---------- sondeo 10 s (3 s mientras se espera respuesta de Máximo) ---------- */
   var sondeoTimer = null;
   var esperaRespuesta = false;
+  var respuestaRecienLlegada = false;
   var ultimoEnvioEn = 0;
   function hayRespuestaNuevaDeMaximo(){
     var listas = [];
@@ -924,7 +950,7 @@
       var ms = listas[i];
       for (var k = 0; k < ms.length; k++){
         var m = ms[k];
-        if (m.autor === "maximo" && m.creado_en && new Date(m.creado_en).getTime() > ultimoEnvioEn) return true;
+        if (m.autor !== "ernesto" && m.creado_en && new Date(m.creado_en).getTime() > ultimoEnvioEn) return true;
       }
     }
     return false;
@@ -939,7 +965,8 @@
         setTimeout(function(){ b.classList.add("hidden"); b.textContent = "Tarea enviada · la fábrica la crea en minutos"; }, 6000);
       } else if (Date.now() - esperaTarea.desde > 10 * 60 * 1000) esperaTarea = null;
     }
-    if (esperaRespuesta && (hayRespuestaNuevaDeMaximo() || Date.now() - ultimoEnvioEn > 10 * 60 * 1000)) esperaRespuesta = false;
+    if (esperaRespuesta && hayRespuestaNuevaDeMaximo()){ esperaRespuesta = false; respuestaRecienLlegada = true; }
+    else if (esperaRespuesta && Date.now() - ultimoEnvioEn > 10 * 60 * 1000) esperaRespuesta = false;
     arrancarSondeo();
   }
   function cargarEstado(){
@@ -961,7 +988,7 @@
   }
   function arrancarSondeo(){
     if (sondeoTimer) clearInterval(sondeoTimer);
-    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, (esperaRespuesta || esperaTarea) ? 3000 : 10000);
+    sondeoTimer = setInterval(function(){ if (!document.hidden) cargarEstado(); }, (esperaRespuesta || esperaTarea || hayLocalPendiente()) ? 2000 : 10000);
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) cargarEstado(); });
   document.getElementById("btn-refrescar").addEventListener("click", cargarEstado);
@@ -1124,7 +1151,9 @@
 
   /* ---------- envío de mensajes y misiones ---------- */
   function actualizarEnviar(){
-    var texto = document.getElementById("composer-texto").value.trim();
+    var ct = document.getElementById("composer-texto");
+    ct.style.height = "auto"; ct.style.height = Math.min(ct.scrollHeight, 140) + "px";
+    var texto = ct.value.trim();
     document.getElementById("btn-enviar").disabled = !(texto || fotosComposer.length);
     var nmTexto = document.getElementById("nm-texto").value.trim();
     document.getElementById("nm-enviar").disabled = !(nmTexto || fotosMision.length);
@@ -1145,8 +1174,8 @@
     });
     return cadena;
   }
-  function encolarIntencion(tipo, payload, fotos){
-    var item = { client_uuid: uuid(), tipo: tipo, payload: payload, fotos: [], creado_en: new Date().toISOString() };
+  function encolarIntencion(tipo, payload, fotos, clientUuid){
+    var item = { client_uuid: clientUuid || uuid(), tipo: tipo, payload: payload, fotos: [], creado_en: new Date().toISOString() };
     var promesas = (fotos || []).map(function(f){
       return Promise.all([blobADataUrl(f.blob), f.miniatura ? blobADataUrl(f.miniatura) : Promise.resolve(null)])
         .then(function(r){ item.fotos.push({ client_uuid: f.client_uuid, datos: r[0], miniatura: r[1], ancho: f.ancho, alto: f.alto }); });
@@ -1178,38 +1207,64 @@
       .catch(function(){ vaciando = false; });
   }
 
+  /* v12: eco local del envío — el mensaje se pinta en el hilo al instante y el compositor
+     se limpia de inmediato; el estado es honesto (enviando → enviado·esperando respuesta →
+     ✓✓ cuando la respuesta ya está en el hilo). */
+  var mensajesLocales = [];
+  function hayLocalPendiente(){ return mensajesLocales.some(function(l){ return l.estado_local === "enviando" || l.estado_local === "enviado"; }); }
+  function quitarLocal(clientUuid){ mensajesLocales = mensajesLocales.filter(function(l){ return l.client_uuid !== clientUuid; }); }
+  function localCoincide(l, m){
+    if (!m || m.autor !== "ernesto") return false;
+    if (m.client_uuid && m.client_uuid === l.client_uuid) return true;
+    return m.texto === l.texto && m.creado_en && Math.abs(new Date(m.creado_en).getTime() - l.creado_en) < 10 * 60 * 1000;
+  }
+  function mensajesLocalesPara(misionId, servidor){
+    mensajesLocales = mensajesLocales.filter(function(l){
+      return l.estado_local !== "enviado" || !(servidor || []).some(function(m){ return localCoincide(l, m); });
+    });
+    return mensajesLocales.filter(function(l){ return (l.mision_id || null) === (misionId || null); }).map(function(l){
+      return { autor:"ernesto", tipo:"texto", texto:l.texto, estado_local:l.estado_local, client_uuid:l.client_uuid,
+               creado_en:new Date(l.creado_en).toISOString(),
+               adjuntos:l.fotos.map(function(f, n){ return { id:"local-" + n, preview:f.preview || "" }; }) };
+    });
+  }
+  function enviarLocal(local){
+    local.estado_local = "enviando"; renderTodo(); arrancarSondeo();
+    subirFotos(local.fotos, refrescarBandejas).then(function(ids){
+      return apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: local.client_uuid, tipo:"mensaje",
+        payload:{ mision_id: local.mision_id, texto: local.texto, foto_ids: ids } } });
+    }).then(function(){
+      local.estado_local = "enviado";
+      esperaRespuesta = true; ultimoEnvioEn = Date.now(); arrancarSondeo();
+      renderTodo(); cargarEstado(); setTimeout(cargarEstado, 1200);
+    }).catch(function(e){
+      if (!navigator.onLine){
+        encolarIntencion("mensaje", { mision_id: local.mision_id, texto: local.texto }, local.fotos.filter(function(f){ return !f.foto_id; }), local.client_uuid).then(function(){
+          quitarLocal(local.client_uuid); renderTodo();
+        });
+      } else { local.estado_local = "error"; renderTodo(); }
+    });
+  }
+
   document.getElementById("btn-enviar").addEventListener("click", function(){
     var textoEl = document.getElementById("composer-texto");
     var texto = textoEl.value.trim();
     var estadoEl = document.getElementById("composer-status");
     var misionId = (current === "misiones" && hiloMisionId) ? hiloMisionId : null;
     var fotos = fotosComposer.slice();
+    if (!texto && !fotos.length) return;
+    /* v12: eco inmediato — se pinta en el hilo y el compositor se limpia ya. */
+    var local = { client_uuid: uuid(), texto: texto, mision_id: misionId, estado_local: "enviando", creado_en: Date.now(), fotos: fotos };
+    mensajesLocales.push(local);
+    textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar(); estadoEl.textContent = "";
+    renderTodo(); irAlFinal();
     if (modo !== "conectado"){
-      estadoEl.textContent = modo === "apagado" ? "El espejo aún no está encendido: el mensaje quedó guardado en tu teléfono." : "Sin sesión: el mensaje quedó guardado en tu teléfono.";
-      encolarIntencion("mensaje", { mision_id: misionId, texto: texto }, fotos).then(function(){
-        textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar(); renderTodo();
+      encolarIntencion("mensaje", { mision_id: misionId, texto: texto }, fotos, local.client_uuid).then(function(){
+        quitarLocal(local.client_uuid); renderTodo();
       });
       return;
     }
-    estadoEl.textContent = "Enviando…";
-    subirFotos(fotos, refrescarBandejas).then(function(ids){
-      return apiFetch("/api/intenciones", { method:"POST", body:{ client_uuid: uuid(), tipo:"mensaje",
-        payload:{ mision_id: misionId, texto: texto, foto_ids: ids } } });
-    }).then(function(){
-      textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar();
-      estadoEl.textContent = "";
-      esperaRespuesta = true; ultimoEnvioEn = Date.now(); arrancarSondeo();
-      cargarEstado();
-    }).catch(function(e){
-      if (!navigator.onLine){
-        fotos.forEach(function(f){ if (f.estado !== "enviada") f.estado = "espera"; });
-        refrescarBandejas();
-        encolarIntencion("mensaje", { mision_id: misionId, texto: texto }, fotos.filter(function(f){ return !f.foto_id; })).then(function(){
-          textoEl.value = ""; fotosComposer = []; refrescarBandejas(); actualizarEnviar();
-          estadoEl.textContent = "Guardado en tu teléfono · Se enviará al volver la conexión"; renderTodo();
-        });
-      } else estadoEl.textContent = e.message;
-    });
+    enviarLocal(local);
   });
 
   /* Nueva misión */
@@ -1265,15 +1320,17 @@
   });
 
   /* ---------- render: mensajes ---------- */
-  function indicadorHTML(m){
+  function indicadorHTML(m, respondidoDespues){
     if (m.autor !== "ernesto") return "";
+    if (m.estado_local === "enviando") return '<div class="indicador">Enviando…</div>';
+    if (m.estado_local === "error") return '<div class="indicador">No se envió <button type="button" data-reintentar="' + esc(m.client_uuid || "") + '">Reintentar</button></div>';
     if (m.estado_local === "guardado") return '<div class="indicador">Guardado en tu teléfono · Se enviará al volver la conexión</div>';
     if (m.estado === "visto") return '<div class="indicador visto">✓✓ Visto por Máximo · ' + hora(m.visto_en || m.creado_en) + '</div>';
-    if (m.estado === "respondido") return '<div class="indicador visto">✓✓ ' + hora(m.creado_en) + '</div>';
-    if (motorRetrasado()) return '<div class="indicador">✓ Enviado · el motor está retrasado, respuesta en cuanto se recupere</div>';
-    return '<div class="indicador">✓ Enviado · Máximo responde en minutos</div>';
+    if (m.estado === "respondido" || respondidoDespues) return '<div class="indicador visto">✓✓ ' + hora(m.creado_en) + '</div>';
+    if (motorRetrasado()) return '<div class="indicador">✓ Enviado · esperando respuesta (el motor está retrasado)</div>';
+    return '<div class="indicador">✓ Enviado · esperando respuesta</div>';
   }
-  function burbujaHTML(m){
+  function burbujaHTML(m, respondidoDespues){
     var yo = m.autor === "ernesto";
     var autor = yo ? "" : '<span class="autor">' + esc(m.agente || (m.autor === "maximo" ? "Máximo" : m.autor)) + '</span>';
     var tipoTag = (m.tipo && m.tipo !== "texto") ? '<span class="tipo-tag">' + esc(m.tipo) + '</span>' : "";
@@ -1286,7 +1343,7 @@
       }).join("") + "</div>";
     }
     return '<div class="burbuja ' + (yo ? "yo" : "otro") + '">' + autor + tipoTag + fotos +
-      (m.texto ? '<div>' + esc(m.texto) + '</div>' : "") + "</div>" + indicadorHTML(m);
+      (m.texto ? '<div>' + esc(m.texto) + '</div>' : "") + "</div>" + indicadorHTML(m, respondidoDespues);
   }
   function mensajesEnCola(misionId){
     return leerCola().filter(function(i){
@@ -1297,11 +1354,19 @@
                creado_en: i.creado_en, adjuntos: i.fotos.map(function(f, n){ return { id:"cola-" + n, preview: f.datos }; }) };
     });
   }
+  var conteoOtrosPrevio = {};
   function renderHilo(contenedorId, mensajes, pastillaId){
     var c = document.getElementById(contenedorId);
     var antes = c.children.length;
     var alFinal = antes === 0 || cercaDelFinal();
-    c.innerHTML = mensajes.map(burbujaHTML).join("");
+    var otrosAhora = mensajes.filter(function(m){ return m.autor !== "ernesto"; }).length;
+    var otrosAntes = conteoOtrosPrevio[contenedorId] || 0;
+    var respuestaNueva = otrosAhora > otrosAntes && otrosAntes > 0;
+    conteoOtrosPrevio[contenedorId] = otrosAhora;
+    c.innerHTML = mensajes.map(function(m, i){
+      var respondidoDespues = mensajes.slice(i + 1).some(function(x){ return x.autor !== "ernesto"; });
+      return burbujaHTML(m, respondidoDespues);
+    }).join("");
     c.querySelectorAll("[data-foto]").forEach(function(b){
       b.addEventListener("click", function(){
         var burbuja = b.closest(".burbuja");
@@ -1312,13 +1377,22 @@
         }), parseInt(b.getAttribute("data-indice"), 10), burbuja.textContent.trim());
       });
     });
+    c.querySelectorAll("[data-reintentar]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var local = mensajesLocales.find(function(l){ return l.client_uuid === b.getAttribute("data-reintentar"); });
+        if (local) enviarLocal(local);
+      });
+    });
     var pastilla = document.getElementById(pastillaId);
-    if (mensajes.length > antes && !alFinal && antes > 0){
-      pastilla.textContent = (mensajes.length - antes) + " mensajes nuevos ↓";
-      pastilla.classList.remove("hidden");
-    } else if (alFinal){
+    /* v12: si llegó la respuesta que Ernesto espera, se pinta y se hace scroll a ella. */
+    if (alFinal || (respuestaNueva && (esperaRespuesta || respuestaRecienLlegada))){
+      respuestaRecienLlegada = false;
       pastilla.classList.add("hidden");
       scroller.scrollTop = scroller.scrollHeight;
+      irAlFinal();
+    } else if (mensajes.length > antes && antes > 0){
+      pastilla.textContent = (mensajes.length - antes) + " mensajes nuevos ↓";
+      pastilla.classList.remove("hidden");
     }
   }
   ["pastilla-nuevos-general","pastilla-nuevos-mision"].forEach(function(id){
@@ -1391,7 +1465,7 @@
       document.querySelectorAll("[data-tarea-idx]").forEach(function(b){
         b.addEventListener("click", function(){ abrirDetalleTarea(tareasActuales[parseInt(b.getAttribute("data-tarea-idx"), 10)]); });
       });
-      var mensajes = (j.mensajes || []).concat(mensajesEnCola(j.mision.id));
+      var mensajes = (j.mensajes || []).concat(mensajesEnCola(j.mision.id)).concat(mensajesLocalesPara(j.mision.id, j.mensajes || []));
       renderHilo("hilo-mision", mensajes, "pastilla-nuevos-mision");
       document.getElementById("hilo-mision-eventos").innerHTML = (j.eventos || []).map(function(e){
         return "<li>" + esc(e.texto) + "<time>" + hora(e.creado_en) + " · " + hace(e.creado_en) + "</time></li>";
@@ -1738,11 +1812,11 @@
 
   function renderTodo(){
     if (modo === "conectado" && datos){
-      var mensajes = (datos.mensajes_general || []).concat(mensajesEnCola(null));
+      var mensajes = (datos.mensajes_general || []).concat(mensajesEnCola(null)).concat(mensajesLocalesPara(null, datos.mensajes_general || []));
       renderHilo("hilo-general", mensajes, "pastilla-nuevos-general");
     } else {
-      var enCola = mensajesEnCola(null);
-      document.getElementById("hilo-general").innerHTML = enCola.length ? enCola.map(burbujaHTML).join("")
+      var enCola = mensajesEnCola(null).concat(mensajesLocalesPara(null, []));
+      document.getElementById("hilo-general").innerHTML = enCola.length ? enCola.map(function(m){ return burbujaHTML(m, false); }).join("")
         : '<div class="card3d surface3d"><h2>Chat con Máximo</h2><p>Cuando el espejo esté encendido, aquí conversas con Máximo y le mandas fotos. Puedes escribir ya: tus mensajes quedan guardados en tu teléfono.</p></div>';
     }
     renderMisiones(); renderEquipo(); renderActividad(); renderAutorizaciones(); renderHistorial();
