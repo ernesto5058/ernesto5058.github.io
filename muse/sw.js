@@ -1,7 +1,8 @@
-/* Command Center — service worker (PWA v2)
-   Carcasa: cache-first. Resto: stale-while-revalidate.
+/* Command Center — service worker (PWA v8)
+   HTML: red primero (siempre la versión nueva con conexión), caché de respaldo sin conexión.
+   Resto de la carcasa: stale-while-revalidate.
    La carcasa no guarda credenciales; los datos vivos vienen del espejo por HTTPS. */
-const CACHE = 'command-center-v7';
+const CACHE = 'command-center-v8';
 const SHELL = [
   './',
   './index.html',
@@ -34,7 +35,19 @@ self.addEventListener('fetch', (event) => {
 
   const isShell = SHELL.some((p) => url.pathname.endsWith(p.replace('./', '/')) || url.pathname.endsWith('/muse/') || url.pathname.endsWith('/muse'));
 
-  if (isShell || event.request.mode === 'navigate') {
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/muse/') || url.pathname.endsWith('/muse')) {
+    // Red primero: con conexión siempre llega la versión nueva; sin conexión, la carcasa guardada.
+    event.respondWith(
+      fetch(event.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        return res;
+      }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  if (isShell) {
     event.respondWith(
       caches.match(event.request, { ignoreSearch: true }).then((hit) => {
         if (hit) return hit;

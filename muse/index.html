@@ -69,6 +69,9 @@
   .banner-ambar b{color:#FBBF24}
   .banner-ambar a{color:#FBBF24;font-weight:800}
   .banner-verde{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.55);border-radius:16px;padding:14px;font-size:.9375rem;margin:0 auto 14px;max-width:640px}
+  .banner-verde b{color:#4ADE80}
+  .banner-btn{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:#2563EB;color:#fff;font-size:1rem;font-weight:800;cursor:pointer}
+  .banner-btn:active{transform:scale(.98)}
   .surface3d{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
     border-radius:var(--radius);
     box-shadow:var(--shadow), 0 5px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07), 0 0 22px color-mix(in srgb, var(--sec) 14%, transparent);
@@ -279,6 +282,14 @@
   <div class="banner-ambar hidden" id="banner-espejo-apagado" role="status">
     <b>Espejo aún no encendido · Estás viendo la carcasa. Tus misiones reales están en Muse.</b>
     <a href="https://muse.ai" target="_blank" rel="noopener">Abrir Muse</a>
+  </div>
+  <div class="banner-verde hidden" id="banner-espejo-sin-sesion" role="status">
+    <b id="banner-sin-sesion-texto">Comprobando tu espejo…</b>
+    <button class="banner-btn pressable" id="btn-ir-conectar" type="button">Conectarme ahora</button>
+  </div>
+  <div class="banner-ambar hidden" id="banner-espejo-error" role="status">
+    <b>No pude contactar tu espejo ahora · Reintentando solo…</b>
+    <button class="banner-btn pressable" id="btn-reintentar-espejo" type="button">Reintentar</button>
   </div>
   <div class="banner-verde hidden" id="banner-espejo-conectado" role="status">Espejo conectado · Ya ves tu fábrica en vivo.</div>
   <div class="banner-ambar hidden" id="banner-sin-conexion" role="status">Sin conexión · Puedes escribir y adjuntar fotos; se enviarán al volver.</div>
@@ -543,8 +554,8 @@
 <script>
 (function(){
   "use strict";
-  /* Dirección del espejo. Vacía = espejo apagado (carcasa honesta).
-     Al desplegar, Ernesto la pega en Más → Espejo en vivo (queda en este teléfono). */
+  /* Dirección del espejo de Ernesto (precargada; puede cambiarse en Más → Espejo en vivo).
+     Sin sesión guardada, la app comprueba /api/salud y pide conectarse: nunca dice «apagado» si el espejo responde. */
   var ESPEJO_API_URL = "https://command-center-espejo.maximo-puente.workers.dev";
 
   var LS = { url:"espejo_url", token:"espejo_token", cola:"espejo_cola", checks:"musecc_checks",
@@ -593,7 +604,14 @@
   /* ---------- estado del espejo ---------- */
   function apiUrl(){ return (lsGet(LS.url) || ESPEJO_API_URL || "").replace(/\/$/, ""); }
   var token = lsGet(LS.token) || "";
-  var modo = "apagado"; // apagado | sin_sesion | conectado | error
+  var modo = apiUrl() ? "cargando" : "apagado"; // cargando | apagado | sin_sesion | conectado | error
+  var saludOk = null; // null = comprobando · true = espejo encendido · false = no responde
+  function comprobarSalud(){
+    if (!apiUrl()){ saludOk = false; return Promise.resolve(); }
+    return fetch(apiUrl() + "/api/salud").then(function(r){ return r.json(); })
+      .then(function(j){ saludOk = !!(j && j.ok); aplicarModo(); })
+      .catch(function(){ saludOk = false; aplicarModo(); });
+  }
   var datos = null;     // último /api/estado
   var hiloMisionId = null;
   var hiloMisionDatos = null;
@@ -606,7 +624,7 @@
     return fetch(apiUrl() + ruta, { method: opciones.method || "GET", headers: cab,
       body: opciones.body ? JSON.stringify(opciones.body) : undefined })
       .then(function(r){
-        if (r.status === 401){ token = ""; lsDel(LS.token); modo = apiUrl() ? "sin_sesion" : "apagado"; aplicarModo(); throw new Error("Sesión caducada. Entra de nuevo en Más → Espejo en vivo."); }
+        if (r.status === 401){ token = ""; lsDel(LS.token); modo = apiUrl() ? "sin_sesion" : "apagado"; aplicarModo(); comprobarSalud(); throw new Error("Sesión caducada. Entra de nuevo en Más → Espejo en vivo."); }
         return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
       });
   }
@@ -634,8 +652,14 @@
   function renderPresencia(){
     var el = document.getElementById("presencia"), txt = document.getElementById("presencia-texto");
     el.className = "presencia";
+    if (modo === "cargando"){ txt.textContent = "Conectando con tu espejo…"; return; }
     if (modo === "apagado"){ txt.textContent = "Espejo aún no encendido"; return; }
-    if (modo === "sin_sesion"){ txt.textContent = "Entra en Más → Espejo en vivo para ver tu fábrica"; return; }
+    if (modo === "sin_sesion"){
+      if (saludOk === true){ el.className = "presencia ok"; txt.textContent = "Espejo encendido · Falta conectarte"; }
+      else if (saludOk === false){ el.className = "presencia tarde"; txt.textContent = "No pude contactar tu espejo · Reintentando…"; }
+      else txt.textContent = "Comprobando tu espejo…";
+      return;
+    }
     if (modo === "error"){ el.className = "presencia tarde"; txt.textContent = "No se pudo conectar con el espejo · Reintentando…"; return; }
     var hb = datos && datos.heartbeat;
     if (!hb || !hb.ultima_revision){ el.className = "presencia tarde"; txt.textContent = "Sin heartbeat del motor todavía"; return; }
@@ -655,7 +679,13 @@
 
   function aplicarModo(){
     var apagado = modo !== "conectado";
-    document.getElementById("banner-espejo-apagado").classList.toggle("hidden", modo === "conectado");
+    var sinSesion = modo === "sin_sesion";
+    var hayError = modo === "error" || (sinSesion && saludOk === false);
+    document.getElementById("banner-espejo-apagado").classList.toggle("hidden", modo !== "apagado");
+    document.getElementById("banner-espejo-sin-sesion").classList.toggle("hidden", !(sinSesion && !hayError));
+    document.getElementById("banner-espejo-error").classList.toggle("hidden", !hayError);
+    document.getElementById("banner-sin-sesion-texto").textContent =
+      saludOk === true ? "Tu espejo está encendido ✓ · Conéctate para ver tus misiones en vivo." : "Comprobando tu espejo…";
     document.getElementById("btn-nueva-mision").disabled = apagado;
     document.getElementById("nueva-mision-aviso").classList.toggle("hidden", !apagado);
     document.getElementById("composer-texto").disabled = false; // sin conexión se puede escribir (cola local)
@@ -666,7 +696,7 @@
   var sondeoTimer = null;
   function cargarEstado(){
     if (!apiUrl()){ modo = "apagado"; aplicarModo(); return Promise.resolve(); }
-    if (!token){ modo = "sin_sesion"; aplicarModo(); return Promise.resolve(); }
+    if (!token){ modo = "sin_sesion"; aplicarModo(); comprobarSalud(); return Promise.resolve(); }
     return apiFetch("/api/estado").then(function(j){
       var primeraVez = modo !== "conectado" && !lsGet(LS.conectado);
       datos = j; modo = "conectado";
@@ -686,6 +716,15 @@
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) cargarEstado(); });
   document.getElementById("btn-refrescar").addEventListener("click", cargarEstado);
+  document.getElementById("btn-ir-conectar").addEventListener("click", function(){
+    openMas("espejo", false);
+    var u = document.getElementById("cfg-usuario");
+    if (!u.value.trim()) u.value = "ernesto";
+    setTimeout(function(){ document.getElementById("cfg-contrasena").focus(); }, 350);
+  });
+  document.getElementById("btn-reintentar-espejo").addEventListener("click", function(){
+    saludOk = null; aplicarModo(); comprobarSalud(); cargarEstado();
+  });
   setInterval(renderPresencia, 30000);
 
   /* ---------- conexión / red ---------- */
@@ -1297,7 +1336,7 @@
   function actualizarEspejoTexto(){
     var t = document.getElementById("espejo-estado-texto");
     if (modo === "conectado") t.textContent = "Espejo conectado · Última sincronización con la fábrica: " + hace(datos.ultima_sincronizacion) + ".";
-    else if (modo === "sin_sesion") t.textContent = "Dirección guardada. Entra con tu usuario y contraseña para conectar.";
+    else if (modo === "sin_sesion") t.textContent = saludOk === true ? "Tu espejo está encendido ✓. Entra con tu usuario y contraseña para conectar." : "Dirección lista. Entra con tu usuario y contraseña para conectar.";
     else if (modo === "error") t.textContent = "La dirección no responde. Revisa la URL o tu conexión.";
     else t.textContent = "El espejo aún no está encendido. Cuando se despliegue, pega aquí su dirección y entra con tu usuario.";
     var urlEl = document.getElementById("cfg-url");
